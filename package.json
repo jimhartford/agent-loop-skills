@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-adapters.mjs",
-    "validate": "node scripts/sync-adapters.mjs --check && node scripts/validate-plugin.mjs && node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs",
-    "test": "node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs"
+    "validate": "node scripts/sync-adapters.mjs --check && node scripts/validate-plugin.mjs && node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs scripts/collect-run-record.test.mjs",
+    "test": "node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs scripts/collect-run-record.test.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

@@ -26,9 +26,10 @@ description: >-
 3. **Green check first** (`green-check-template.md`): fail pre-fix; fast, deterministic, out of agent write scope; watch one fail if possible. **Skip a tight loop** when the check is expensive to evaluate—run investigate/draft with human gate instead. With a signed spec, green includes its checks run verbatim: `node ../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>`. User-facing work: green is not done until the same check is **green in CI on the PR** and that run is linked.
 4. **Harness** (L1–2): smallest tools for that check; `PROGRESS-template.md` (in each changed repo's `.kata/`, `memory-layout.md`) + walls (sandbox, **harness-enforced** budgets/turn caps)—not wishes.
 5. **Verification path** — open and fill in `verification-path-template.md` (this file; do not skip): **required** when the task ships something a user operates (UI, game, CLI, API); optional otherwise. For that work the green check is not green until it includes at least one end-to-end run of the real built artifact through **user input only**, observing visible results, failing on uncaught page errors and console errors, asserting visible change—test hooks that set state do not count; "it starts" or "no console errors" alone is not one. Extras if installed: pstack `create-verification-skill`, `statechart`.
-6. **Loop feedback** (L4): `feedback-shape.md`, `loop-exits.md`. **Build work:** **one unit per run**, each with its own proof (`../staff-a-crew/run-batch-limits.md`).
-7. **Graph last** (L5–6): only when work **splits cleanly** and **each node has its own check**. Multi-agent helps **divisible** work; hurts **one sequential plan** you are still discovering—stay in one loop until the check and splits are obvious. Run branches in parallel only when each has its inputs ready and they don't edit the same artifact; branches that all wait on the same missing input, or collide on one file, add coordination without saving time. When agents can queue follow-up tasks themselves, cap how many each task may spawn and give the queue a budget; have every spawned task read the shared facts and dead ends first, so parallel workers don't repeat the same failed approach.
-8. **Gates + rungs** (`autonomy-rungs.md`): freeze passed nodes; cost of undo; stop at irreversible steps.
+6. **Independent acceptance** (`acceptance-check-template.md`): after green, for **user-facing work**, a checker who did not author the code gets only the signed spec and the built artifact and plays done criteria through real input (black-box; no builder tests). Each escaped defect is logged with what failed, which check should have caught it, and evidence; the run is not done while any remain. The checker must not be the author (`../create-bot-from-spec/SKILL.md`).
+7. **Loop feedback** (L4): `feedback-shape.md`, `loop-exits.md`. **Build work:** **one unit per run**, each with its own proof (`../staff-a-crew/run-batch-limits.md`).
+8. **Graph last** (L5–6): only when work **splits cleanly** and **each node has its own check**. Multi-agent helps **divisible** work; hurts **one sequential plan** you are still discovering—stay in one loop until the check and splits are obvious. Run branches in parallel only when each has its inputs ready and they don't edit the same artifact; branches that all wait on the same missing input, or collide on one file, add coordination without saving time. When agents can queue follow-up tasks themselves, cap how many each task may spawn and give the queue a budget; have every spawned task read the shared facts and dead ends first, so parallel workers don't repeat the same failed approach.
+9. **Gates + rungs** (`autonomy-rungs.md`): freeze passed nodes; cost of undo; stop at irreversible steps.
 
 ## Key rules
 
@@ -43,6 +44,7 @@ description: >-
 | --- | --- |
 | `green-check-template.md` | Failable acceptance check |
 | `verification-path-template.md` | Observe runtime behaviour |
+| `acceptance-check-template.md` | Black-box acceptance after green (user-facing) |
 | `feedback-shape.md` | EXPECTED / SAW / FENCE / DEAD ENDS |
 | `loop-exits.md` | Stop conditions |
 | `PROGRESS-template.md` | Disk memory; idempotent reruns |

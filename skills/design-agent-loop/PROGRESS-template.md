@@ -10,7 +10,7 @@ repo: <owner/name> @ <commit> · source: <spec or check> · checked: <date>
 ## Green check (link)
 ## State
 - Phase: ...
-- Last check: pass|fail @ ...
+- Last check: pass|fail @ ... (evidence: <CI URL | commit SHA | committed output file>)
 
 ## Dead ends
 ## Checkpoints (commit shas)
@@ -18,4 +18,4 @@ repo: <owner/name> @ <commit> · source: <spec or check> · checked: <date>
 ## Handoff
 ```
 
-Update after every check, failed ones and retries included, each with its output or a link; a log that lists only passes is not a record. **Continuity test:** a fresh session given only the project folder should be able to name the latest verified result, the unfinished work, and the next check. Board is the record of work; chat is conversation only.
+Update after every check, failed ones and retries included, each with its output or a link (CI URL, SHA, or committed command-output file); a bare pass/ok/green without one of those is not evidence. **Continuity test:** a fresh session given only the project folder should be able to name the latest verified result, the unfinished work, and the next check. Board is the record of work; chat is conversation only.

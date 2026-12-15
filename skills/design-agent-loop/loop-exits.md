@@ -11,6 +11,8 @@
 
 **Every exit, green or not:** record the result in .kata/progress.md, failed checks and retries included, and append the run's entry to .kata/run-memory.md (`memory-layout.md`); then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports. A green exit with a signed spec also needs `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` to pass.
 
+**User-facing green** is not complete until the independent acceptance check (`acceptance-check-template.md`) has no open escaped defects and the checker was not the author.
+
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 
 **Non-green exits:** route to a **named owner** (human role, ops bot, ticket) with **PROGRESS / state file attached**—not a chat-only “I stopped.”

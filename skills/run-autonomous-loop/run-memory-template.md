@@ -7,8 +7,9 @@ Append one entry after each run to the loop repo's `.kata/` run memory, and keep
 - repo: <owner/name> @ <commit> · source: <check output / log link> · checked: <date>
 - Trigger: <registry ID or manual>
 - Result: green | same failure twice | stall | budget | blocked | gate block
-- What worked: <approach> (evidence: <check output / link>)
-- What failed: <approach> (evidence: <link>)
+- What worked: <approach> (evidence: <CI URL | SHA | committed output file>)
+- What failed: <approach> (evidence: <CI URL | SHA | committed output file>)
+- Mistakes (from record): paste output of `../design-agent-loop/scripts/collect-run-record.mjs --root <repo> [--since <iso>]` (failed commands, red CI, reverts, timeouts—not from memory)
 - Decisions: <retry/escalate/stop choices and whether they were right>
 - Trigger adjustments proposed: <none | ID + change + why>
 - Budget used: <turns / time / cost>
