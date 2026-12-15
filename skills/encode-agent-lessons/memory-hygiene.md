@@ -1,5 +1,7 @@
 # Memory hygiene
 
+These rules apply to whatever store you already use (an Obsidian vault, files in the repo, a wiki); kata is not a notes app. Where a repo's working memory lives: `../design-agent-loop/memory-layout.md`.
+
 | Store | Holds | When |
 | --- | --- | --- |
 | **Live source** | plan, price, status, assignee | Fetch before any action; never trust stale memory |
@@ -9,7 +11,7 @@
 
 ### Fetch, never remember
 
-If being wrong could **change an action** (billing tier, refund policy, production flag), reopen the authoritative system every run.
+If being wrong could **change an action** (billing tier, refund policy, production flag), reopen the authoritative system every run. Read a stored entry directly only for decisions where a stale value is safe; otherwise re-fetch it, whatever its date says.
 
 ### Fast fact in slow memory
 
@@ -17,9 +19,15 @@ Classic failure: account downgraded in CRM; bot still “remembers” enterprise
 
 ### Contradicting memory
 
-When stored rules, skills, or notes disagree, an agent may quietly pick one and answer with confidence. On review (or before encoding a new rule), look for pairs that conflict and **log them instead of resolving them**: quote both sides verbatim, note each side's underlying assumption (apparent clashes often rest on different assumptions), and leave the originals untouched. The human decides; both sides can be right in different contexts. Before answering from a stored rule, check whether an open conflict is logged for it.
+When stored rules, skills, or notes disagree, an agent may quietly pick one and answer with confidence. On review (or before encoding a new rule), look for pairs that conflict and **log them instead of resolving them**. The same holds when a new finding contradicts a stored entry: record it beside the old one, never overwrite. Quote both sides verbatim, note each side's underlying assumption (apparent clashes often rest on different assumptions), and leave the originals untouched. The human decides; both sides can be right in different contexts. Before answering from a stored rule, check whether an open conflict is logged for it.
 
-For stored facts about the outside world that cannot be fetched live, record when the fact was **last checked**. Flag old ones for re-confirmation, but skip entries with no real date rather than assigning one. A date cutoff is a filter, not judgment, and drifting numbers across entries are easy to miss.
+### Source and date on every entry
+
+Every stored fact names its **source** (file and line, URL, run ID, or the person who said it) and when it was **last checked**; in a repo, also the repo and commit (`../design-agent-loop/memory-layout.md`). An entry without a real date is **unverified**: re-check it before acting on it, and never invent a date for it. Flag old entries for re-confirmation. A date cutoff is a filter, not judgment, and drifting numbers across entries are easy to miss.
+
+### Shared memory (teams)
+
+A shared memory entry or rule is promoted only after its owner reviews it, the same way code is reviewed: a PR on the committed `.kata/` files, or the store's own review step. Until then it is a candidate and no agent treats it as a rule.
 
 ### Self-made rules
 

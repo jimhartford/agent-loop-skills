@@ -13,7 +13,7 @@ description: >-
 
 ## Encoding order
 
-`lesson-encoding-order.md`: setup → check → skill/rule → **memory last**. General rule, not incident story. `memory-hygiene.md`: fetch facts that could change actions; memory holds history.
+`lesson-encoding-order.md`: setup → check → skill/rule → **memory last**. General rule, not incident story. `memory-hygiene.md`: fetch facts that could change actions; memory holds history, each entry with source and last-checked date.
 
 Where standing rules belong: see `lesson-encoding-order.md`.
 

@@ -1,12 +1,12 @@
 // node --test scripts/ensure-agents-ladder.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, statSync, existsSync, mkdirSync, symlinkSync, utimesSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, statSync, existsSync, mkdirSync, symlinkSync, utimesSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
-import { sync, expectedBlock, plan, OFF_MARKER } from "../skills/design-agent-loop/scripts/ensure-agents-ladder.mjs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { sync, expectedBlock, plan, findRepos, OFF_MARKER } from "../skills/design-agent-loop/scripts/ensure-agents-ladder.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(root, "skills/design-agent-loop/scripts/ensure-agents-ladder.mjs");
@@ -117,4 +117,77 @@ test("hook configs point at the shipped script", () => {
   const cursor = JSON.parse(readFileSync(join(root, cursorManifest.hooks), "utf8"));
   assert.ok(cursor.hooks.sessionStart[0].command.includes("./" + rel));
   assert.ok(existsSync(join(root, rel)));
+});
+
+// --all-roots: a multi-repo workspace with plain folders, an opted-out repo, and noise.
+function workspace() {
+  const ws = project();
+  const repo = (rel, files = {}) => {
+    const dir = join(ws, rel);
+    mkdirSync(join(dir, ".git"), { recursive: true });
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+    return dir;
+  };
+  return { ws, repo };
+}
+const cli = (args, env = {}) => spawnSync("node", [SCRIPT, ...args], { encoding: "utf8", env: { ...process.env, KATA_NO_AGENTS_LADDER: "", ...env } });
+
+test("--all-roots syncs every repo, honors opt-outs, skips non-repos, one line per repo", () => {
+  const { ws, repo } = workspace();
+  const api = repo("api");
+  const web = repo("apps/web");
+  const legacy = repo("legacy", { "AGENTS.md": "# Legacy\n\n" + OFF_MARKER + "\n" });
+  mkdirSync(join(ws, "notes"));
+  writeFileSync(join(ws, "notes", "todo.txt"), "x");
+
+  const dry = cli(["--all-roots", "--check", "--root", ws]);
+  assert.equal(dry.status, 1);
+  assert.equal(existsSync(join(api, "AGENTS.md")), false);
+
+  const run = cli(["--all-roots", "--root", ws]);
+  assert.equal(run.status, 0);
+  const lines = run.stdout.trim().split("\n");
+  assert.deepEqual(lines.map((l) => l.split(": ")[1]), ["api", "apps/web", "legacy"]);
+  assert.match(lines[2], /opts out/);
+  assert.ok(agents(api).includes(block));
+  assert.ok(agents(web).includes(block));
+  assert.equal(agents(legacy), "# Legacy\n\n" + OFF_MARKER + "\n");
+  assert.equal(existsSync(join(ws, "notes", "AGENTS.md")), false);
+  assert.equal(existsSync(join(ws, "AGENTS.md")), false);
+
+  assert.equal(cli(["--all-roots", "--check", "--root", ws]).status, 0);
+  writeFileSync(join(web, "AGENTS.md"), "<!-- kata:ladder:begin sha256=0 -->\nold\n<!-- kata:ladder:end -->\n");
+  const stale = cli(["--all-roots", "--check", "--root", ws]);
+  assert.equal(stale.status, 1);
+  assert.match(stale.stdout, /apps\/web: dry run, would update/);
+});
+
+test("--all-roots includes the base repo and skips node_modules, dot-folders, submodules, outside links, and deep repos", () => {
+  const { ws, repo } = workspace();
+  mkdirSync(join(ws, ".git"));
+  repo("svc");
+  repo("node_modules/pkg");
+  repo(".cache/tool");
+  repo("a/b/c/deep");
+  mkdirSync(join(ws, "vendor/sub"), { recursive: true });
+  writeFileSync(join(ws, "vendor/sub/.git"), "gitdir: ../../.git/modules/sub\n");
+  const outside = project();
+  mkdirSync(join(outside, ".git"));
+  symlinkSync(outside, join(ws, "linked"));
+  const real = (p) => join(realpathSync(ws), p);
+  assert.deepEqual(findRepos(ws), [realpathSync(ws), real("svc")]);
+  assert.deepEqual(findRepos(ws, { depth: 4 }), [realpathSync(ws), real("a/b/c/deep"), real("svc")]);
+  assert.deepEqual(findRepos(ws, { depth: 0 }), [realpathSync(ws)]);
+  const run = cli(["--all-roots", "--dry-run", "--root", ws]);
+  assert.equal(run.status, 0);
+  assert.deepEqual(run.stdout.trim().split("\n").map((l) => l.split(": ")[1]), [".", "svc"]);
+  assert.equal(existsSync(join(ws, "AGENTS.md")), false);
+});
+
+test("--all-roots writes nothing when KATA_NO_AGENTS_LADDER is set", () => {
+  const { ws, repo } = workspace();
+  const api = repo("api");
+  const run = cli(["--all-roots", "--root", ws], { KATA_NO_AGENTS_LADDER: "1" });
+  assert.equal(run.status, 0);
+  assert.equal(existsSync(join(api, "AGENTS.md")), false);
 });
