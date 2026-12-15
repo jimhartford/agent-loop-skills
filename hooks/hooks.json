@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}${extensionPath}/skills/design-agent-loop/scripts/ensure-agents-ladder.mjs\" --hook=claude"
+          }
+        ]
+      }
+    ]
+  }
+}

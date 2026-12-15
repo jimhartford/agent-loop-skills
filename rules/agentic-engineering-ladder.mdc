@@ -7,6 +7,8 @@ alwaysApply: false
 
 <!-- Generated from skills/design-agent-loop/engineering-ladder.md by scripts/sync-adapters.mjs. Edit that file, then run: npm run sync -->
 
+**Project setup:** if the project's root `AGENTS.md` is missing or has no current `kata:ladder` block, run `/sync-ladder` (or the `design-agent-loop` skill's `scripts/ensure-agents-ladder.mjs`) first; skip it when the file contains `<!-- kata:ladder:off -->`.
+
 # Agentic engineering ladder
 
 You are not the agent; you are (or replace) parts of the system around it. Climb one level at a time when the level you are on breaks in a predictable way.

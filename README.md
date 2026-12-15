@@ -18,7 +18,7 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `create-bot-from-spec` | Bot spec to bot, only after the owner approves the exact spec |
 | `run-autonomous-loop` | Self-proposed triggers, decisions, and learned rules inside hard budgets, human gates, and drift checks |
 
-Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, and a `/review-loop` command (→ `review-agent-systems`) where the tool supports plugin commands.
+Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, `/review-loop` (→ `review-agent-systems`) and `/sync-ladder` commands where the tool supports plugin commands, and session-start hooks that keep the ladder in your project's `AGENTS.md` (see [Install](#install)).
 
 Tools that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
@@ -59,11 +59,12 @@ Install the whole set: skills point at each other's helper files (`../<skill>/fi
 | **VS Code, Kiro, other [Agent Plugins](https://agent-plugins.org/compatible-clients) clients** | Point the client at this repo; root `plugin.json` is an Agent Plugins 1.0 manifest | Docs only |
 | **Windsurf / Devin, OpenCode, Amp, and other `SKILL.md` readers** | `npx skills add jimhartford/kata` (copies `skills/*` into the tool's skills folder), or copy `skills/*` into `~/.agents/skills/` | `npx skills add --list` found all 5 skills of v1.5.0; per-tool loading is docs only |
 
-Always-on rule: tools that read `AGENTS.md` (Codex, Windsurf/Devin, Copilot, Grok Build) get the ladder when you work *inside this repo*. To use it in your own projects, copy the ladder section of [AGENTS.md](./AGENTS.md) into that project's `AGENTS.md`. In every tool the ladder also ships with `design-agent-loop` as `engineering-ladder.md`.
+**Ladder in your own projects:** kata keeps the ladder in your project's root `AGENTS.md` (read by Codex, Windsurf/Devin, Copilot, and Grok Build) between `<!-- kata:ladder:begin … -->` and `<!-- kata:ladder:end -->` markers. It creates the file if missing, appends the block if absent, refreshes only the block when the ladder changes, and otherwise writes nothing. A session-start hook does this automatically in Claude Code, Gemini CLI, and Cursor (git repository roots only); elsewhere run `/sync-ladder`, or `node skills/design-agent-loop/scripts/ensure-agents-ladder.mjs` (`--check`, `--dry-run`), and `design-agent-loop` runs it on first use. Opt out with `<!-- kata:ladder:off -->` in `AGENTS.md`, or `KATA_NO_AGENTS_LADDER=1`. Cursor also loads the ladder as `rules/agentic-engineering-ladder.mdc`, and every tool gets it with `design-agent-loop` as `engineering-ladder.md`.
 
 ### Not supported
 
 - **Plugin commands outside Cursor, Claude Code, and Gemini CLI.** Codex, Copilot, and Agent Plugins 1.0 carry skills (and MCP) only; use the `review-agent-systems` skill directly.
+- **Automatic ladder sync in Codex, Copilot CLI, Grok Build CLI, and other Agent Plugins 1.0 clients.** kata ships no hooks for them; `design-agent-loop` runs the script on first use instead.
 - **Agent-requested rules outside Cursor.** The `.mdc` rule format (`alwaysApply`, `description`) is Cursor's. Other tools get the same text as `AGENTS.md` (always on, repo-scoped) or as a skill helper (on demand).
 
 ## Layout
@@ -76,9 +77,12 @@ plugin.json                          Agent Plugins 1.0 (Codex, Copilot, VS Code,
 .agents/plugins/marketplace.json     Codex repo marketplace
 gemini-extension.json                Gemini CLI extension
 rules/*.mdc, AGENTS.md               ladder rule (generated from skills/design-agent-loop/engineering-ladder.md)
-commands/review-loop.md | .toml      /review-loop (Cursor + Claude Code | Gemini CLI)
+commands/*.md | *.toml               /review-loop, /sync-ladder (Cursor + Claude Code | Gemini CLI)
+hooks/hooks.json                     SessionStart ladder sync (Claude Code, Gemini CLI)
+hooks/cursor-hooks.json              sessionStart ladder sync (Cursor, via .cursor-plugin/plugin.json)
 scripts/sync-adapters.mjs            regenerates the rule, AGENTS.md, and manifest versions
 scripts/validate-plugin.mjs          checks skills, refs, and every manifest
+scripts/*.test.mjs                   node:test suite for the ladder sync (part of npm run validate)
 ```
 
 ## Contributing

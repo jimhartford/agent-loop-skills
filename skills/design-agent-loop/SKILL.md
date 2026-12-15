@@ -16,6 +16,8 @@ description: >-
 
 ## Process
 
+**First use:** if the project's root `AGENTS.md` lacks a current kata ladder block, run `scripts/ensure-agents-ladder.mjs` from this skill (or `/sync-ladder`); rules in `agents-ladder-sync.md`.
+
 0. **Symptom → missing piece** (`symptom-diagnostic.md`) when the loop “feels wrong” but levels are unclear.
 1. **Symptom → ladder** (`engineering-ladder.md`). Fix current level before climbing.
 2. **Known-good start** — bring the app/workspace to a **working baseline** first (`verification-path-template.md`). If start fails, **that fix is the only job** this run.
@@ -43,6 +45,7 @@ description: >-
 | `PROGRESS-template.md` | Disk memory; idempotent reruns |
 | `autonomy-rungs.md` | Investigate → draft → approve → auto |
 | `symptom-diagnostic.md` | Symptom → missing harness piece |
+| `agents-ladder-sync.md` | Ladder block in a project's `AGENTS.md` (`scripts/ensure-agents-ladder.mjs`) |
 
 ## Return
 

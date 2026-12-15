@@ -31,6 +31,10 @@ const MDC_FRONTMATTER = [
   "---",
 ].join("\n");
 
+// Rule-only line: not copied into AGENTS.md or the ladder block, which would be circular.
+const MDC_SETUP_LINE =
+  "**Project setup:** if the project's root `AGENTS.md` is missing or has no current `kata:ladder` block, run `/sync-ladder` (or the `design-agent-loop` skill's `scripts/ensure-agents-ladder.mjs`) first; skip it when the file contains `<!-- kata:ladder:off -->`.";
+
 const AGENTS_INTRO = [
   "# kata",
   "",
@@ -40,6 +44,7 @@ const AGENTS_INTRO = [
   "",
   "- `skills/` is the only canonical copy of the playbooks. The adapters (`.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, `plugin.json`, `gemini-extension.json`, `commands/*.toml`) only point at it.",
   "- The ladder below and `rules/agentic-engineering-ladder.mdc` are generated from `" + LADDER_SOURCE + "`. Edit the source, then run `npm run sync`.",
+  "- `skills/design-agent-loop/scripts/ensure-agents-ladder.mjs` writes the ladder into other projects' `AGENTS.md` (hooks in `hooks/`, command `/sync-ladder`).",
   "- To release, bump `version` in `" + VERSION_SOURCE + "`, run `npm run sync`, then `npm ci && npm run validate`.",
   "",
   "## Agentic engineering ladder",
@@ -52,7 +57,7 @@ export function expectedFiles() {
   const ladder = read(LADDER_SOURCE).trimEnd() + "\n";
   const out = {
     "rules/agentic-engineering-ladder.mdc":
-      MDC_FRONTMATTER + "\n\n" + GENERATED_NOTE + "\n\n" + ladder,
+      MDC_FRONTMATTER + "\n\n" + GENERATED_NOTE + "\n\n" + MDC_SETUP_LINE + "\n\n" + ladder,
     "AGENTS.md":
       AGENTS_INTRO + "\n" + GENERATED_NOTE + "\n\n" + ladder.replace(/^# .*\n+/, ""),
   };

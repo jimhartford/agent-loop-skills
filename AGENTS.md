@@ -6,6 +6,7 @@ Portable agent-design playbooks. Each skill lives in `skills/<name>/SKILL.md` (A
 
 - `skills/` is the only canonical copy of the playbooks. The adapters (`.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, `plugin.json`, `gemini-extension.json`, `commands/*.toml`) only point at it.
 - The ladder below and `rules/agentic-engineering-ladder.mdc` are generated from `skills/design-agent-loop/engineering-ladder.md`. Edit the source, then run `npm run sync`.
+- `skills/design-agent-loop/scripts/ensure-agents-ladder.mjs` writes the ladder into other projects' `AGENTS.md` (hooks in `hooks/`, command `/sync-ladder`).
 - To release, bump `version` in `.cursor-plugin/plugin.json`, run `npm run sync`, then `npm ci && npm run validate`.
 
 ## Agentic engineering ladder

@@ -1,5 +1,5 @@
 {
   "name": "kata",
-  "version": "1.7.2",
-  "description": "Skills and a /review-loop command for designing agent harnesses, loops, graphs, skills, and multi-agent crews."
+  "version": "1.8.0",
+  "description": "Skills, /review-loop and /sync-ladder commands, and a session-start hook that keeps the agentic engineering ladder in your project's AGENTS.md."
 }
