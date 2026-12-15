@@ -13,7 +13,7 @@ Before schedules/handoffs; after false greens; when adding agents or skills.
 
 ## Process
 
-1. `failure-mode-checklist.md` — pass/fail/n/a with evidence.
+1. `failure-mode-checklist.md` — pass/fail/n/a with evidence. Use `design-agent-loop/symptom-diagnostic.md` when symptoms don’t map cleanly to a section.
 2. Evidence rank: deterministic → observable → independent → self-report.
 3. Gates: cost of undo; freeze passed graph nodes.
 4. Autonomy: `design-agent-loop/autonomy-rungs.md`; reversible vs irreversible stops.

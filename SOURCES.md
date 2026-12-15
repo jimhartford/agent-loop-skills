@@ -10,6 +10,7 @@ Paraphrased attributions only—no article text in this repo.
 | 6 Bots, Smaller Bill | @m4lkxx | https://x.com/m4lkxx/status/2115775972536434946 | Added 2026-12-15 | Cost leaks, board, autonomy rungs |
 | A Day of My Week Back in 14 Days | @0xsoural | https://x.com/0xsoural/status/2129564206244470880 | 2026-12-06 | Baseline, batches, guardrails, trigger+diff |
 | Loop engineering (217-repo study) | @iiiichigo_chan | https://x.com/iiiichigo_chan/status/2118397992239571196 | 2026-11-05 | Check ownership, harness caps, stall exits, verifier theater, graph-last |
+| Harness Engineering ($9 vs $200) | @0xkvro | https://x.com/0xkvro/status/2131709058394530010 | 2026-12-12 | Symptom→file map, known-good start, scope/test guards, log-only gates (vendor $ figures are anecdotal single runs) |
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-15 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-15 | Complementary course-style agent skills |
 

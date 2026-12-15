@@ -3,6 +3,7 @@
 ## Harness
 
 - [ ] Tools minimal for green check
+- [ ] **Known-good start** fails loudly before feature work (`verification-path-template.md`)
 - [ ] PROGRESS / board / commits; idempotent reruns
 - [ ] Walls = permissions/budgets
 
@@ -22,7 +23,7 @@
 ## Crew
 
 - [ ] **Smallest crew that covers the work**
-- [ ] One job; never-line; checker doesn’t fix
+- [ ] One job; never-line; checker doesn’t fix; **checker calibrated** (`checker-calibration.md`)
 - [ ] **Board is record**; handoff fields; chat not state
 - [ ] Job + periodic summary; standing rules reload every run
 - [ ] **Untrusted external text** treated as data; ingest step has no dangerous tools (`operating-guardrails.md`)
@@ -42,3 +43,4 @@
 ## Human placement
 
 - [ ] Human where undo is costly; policy in code not model confidence
+- [ ] New non-destructive gates rolled out **log-only** before enforce (`autonomy-rungs.md`); blocking gate → single exit, not retry loop (`loop-exits.md`)

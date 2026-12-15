@@ -1,13 +1,10 @@
 # Cap items per run
 
-Wide batches produce shallow partial work; narrow batches finish.
+| Work type | Batch size | Why |
+| --- | --- | --- |
+| **Build / proof-heavy** | **One unit per run** (one feature, one bug, one PR scope) | Each unit needs its own green check |
+| **Triage / inbox queues** | **~3 items per run** (tune per domain) | Depth over shallow breadth |
 
-| Pattern | Typical outcome |
-| --- | --- |
-| Many items in one run | Summaries, missed edge cases |
-| **~3 items per run** (adjust per domain) | Completed actions with receipts |
-| Several small runs | Same throughput, better depth |
+Wide batches → summaries and vanished edge cases. Raise limits only after N clean runs at the current cap.
 
-**Skill text:** “Process at most N items per run; queue the rest for the next run.”
-
-Raise N only after N clean runs at the current cap.
+**Skill line:** “At most N items this run; queue the rest.”

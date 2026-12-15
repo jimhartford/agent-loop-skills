@@ -7,6 +7,7 @@
 | **Stall** | Result/output **unchanged** across an attempt (no learning signal) | Stop; escalate with state file |
 | **Budget / turn cap** | Harness-enforced token/time/tool/**turn** limit hit | Stop; summary + smallest next experiment |
 | **Blocked** | Missing permission/data/env | Stop loudly |
+| **Gate block** | Policy gate fired once on otherwise-valid work | **Stop**—do not spin in a block loop; report remainder + config to **owner**; fix gate (often after log-only tuning) |
 
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 
