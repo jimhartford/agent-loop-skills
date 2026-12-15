@@ -3,11 +3,14 @@
 ## Harness
 
 - [ ] Tools minimal for green check
+- [ ] **Known-good start** fails loudly before feature work (`verification-path-template.md`)
 - [ ] PROGRESS / board / commits; idempotent reruns
 - [ ] Walls = permissions/budgets
 
 ## Loop
 
+- [ ] Green check **outside agent write scope**; commands not model-as-judge; no verifier theater
+- [ ] Turn/budget caps **harness-enforced**; stall + non-green exits → named owner + state file (`loop-exits.md`)
 - [ ] Green check pre-fix; **fast, deterministic, no human required**
 - [ ] No self-report as sole proof
 - [ ] EXPECTED / SAW / FENCE / DEAD ENDS
@@ -20,10 +23,10 @@
 ## Crew
 
 - [ ] **Smallest crew that covers the work**
-- [ ] One job; never-line; checker doesn’t fix
+- [ ] One job; never-line; checker doesn’t fix; **checker calibrated** (`checker-calibration.md`)
 - [ ] **Board is record**; handoff fields; chat not state
 - [ ] Job + periodic summary; standing rules reload every run
-- [ ] **Untrusted external text** treated as data (`operating-guardrails.md`)
+- [ ] **Untrusted external text** treated as data; ingest step has no dangerous tools (`operating-guardrails.md`)
 - [ ] Fetch stale-sensitive facts; memory not sole source of truth
 - [ ] Drafts-only / stop at irreversible or outside-facing
 - [ ] Time baseline, batch caps, spend/credential guardrails (optional)
@@ -40,3 +43,4 @@
 ## Human placement
 
 - [ ] Human where undo is costly; policy in code not model confidence
+- [ ] New non-destructive gates rolled out **log-only** before enforce (`autonomy-rungs.md`); blocking gate → single exit, not retry loop (`loop-exits.md`)

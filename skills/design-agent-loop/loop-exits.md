@@ -3,8 +3,14 @@
 | Exit | Condition | Action |
 | --- | --- | --- |
 | **Green** | Check passes with ranked evidence | Freeze; hand off; receipt |
-| **Same failure twice** | Identical SAW after different hypotheses | **Stop repeating that approach** → change approach, reframe the task, or escalate; update DEAD ENDS |
-| **Budget** | Token/time/tool cap | Stop with summary + smallest next experiment |
+| **Same failure twice** | Identical SAW after different hypotheses | Stop that approach → reframe, new approach, or escalate; update DEAD ENDS |
+| **Stall** | Result/output **unchanged** across an attempt (no learning signal) | Stop; escalate with state file |
+| **Budget / turn cap** | Harness-enforced token/time/tool/**turn** limit hit | Stop; summary + smallest next experiment |
 | **Blocked** | Missing permission/data/env | Stop loudly |
+| **Gate block** | Policy gate fired once on otherwise-valid work | **Stop**—do not spin in a block loop; report remainder + config to **owner**; fix gate (often after log-only tuning) |
 
-Caps belong in harness walls, not prompts alone.
+**Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
+
+**Non-green exits:** route to a **named owner** (human role, ops bot, ticket) with **PROGRESS / state file attached**—not a chat-only “I stopped.”
+
+Graph note: green nodes freeze; downstream starts only on real dependencies.
