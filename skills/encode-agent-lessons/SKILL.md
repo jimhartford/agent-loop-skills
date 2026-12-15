@@ -1,8 +1,8 @@
 ---
 name: encode-agent-lessons
 description: >-
-  Encode repeat agent mistakes into checks, code, and skills—not chat. Use when
-  corrections recur, rules pile up, or suppressions spread.
+  Use when corrections recur, rules pile up, or suppressions spread. Encodes
+  repeat agent mistakes into checks, code, and skills—not chat.
 ---
 
 # Encode agent lessons

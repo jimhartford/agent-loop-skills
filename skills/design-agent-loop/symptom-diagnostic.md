@@ -9,6 +9,6 @@ Platform-neutral. Hooks / session-start injections are one way to load context (
 | Claims done; features still broken | Explicit **feature list**; pass marks only via **scripts**, not model self-grade |
 | Hard items disappear from the list | **Protected scope list** the agent cannot drop or narrow without human |
 | Tests edited to pass | **Write guard** on test files (harness permission or CI policy) |
-| Half-built work at run end | **One unit per run** with its own proof (`run-batch-limits.md` in `staff-a-crew`) |
+| Half-built work at run end | **One unit per run** with its own proof (`skills/staff-a-crew/run-batch-limits.md`) |
 | Checker approves everything | **Calibrated checker** with mediocre vs good examples (`review-agent-systems/checker-calibration.md`) |
 | Gate blocks good work | **Log-only** gate rollout first; tune config from logs (`autonomy-rungs.md`) |

@@ -4,15 +4,15 @@ Paraphrased attributions only—no article text in this repo.
 
 | Title | Author | URL | Published / Added | Contributed |
 | --- | --- | --- | --- | --- |
-| Reinventing the SDLC around superintelligence | Grok | https://grok.com/news/reinvent-the-sdlc-around-superintelligence | 2026-12-14 | Codebase memory, verification, inverted pyramid |
-| Harness, Loops, Graphs | @m4lkxx | https://x.com/m4lkxx/status/2114338456750997922 | Added 2026-12-15 | Harness → loop → graph ladder |
-| Stop Chatting… Staffing a Crew | @fleyta88 | https://x.com/fleyta88/status/2129530751725064296 | Added 2026-12-15 | Crew sheet, skills before schedules, handoffs |
-| 6 Bots, Smaller Bill | @m4lkxx | https://x.com/m4lkxx/status/2115775972536434946 | Added 2026-12-15 | Cost leaks, board, autonomy rungs |
+| Reinventing the SDLC around superintelligence | Grok | https://grok.com/news/reinvent-the-sdlc-around-superintelligence | Added 2026-12-14 | Codebase memory, verification, inverted pyramid |
+| Harness, Loops, Graphs | @m4lkxx | https://x.com/m4lkxx/status/2114338456750997922 | Added 2026-12-14 | Harness → loop → graph ladder |
+| Stop Chatting… Staffing a Crew | @fleyta88 | https://x.com/fleyta88/status/2129530751725064296 | Added 2026-12-14 | Crew sheet, skills before schedules, handoffs |
+| 6 Bots, Smaller Bill | @m4lkxx | https://x.com/m4lkxx/status/2115775972536434946 | Added 2026-12-14 | Cost leaks, board, autonomy rungs |
 | A Day of My Week Back in 14 Days | @0xsoural | https://x.com/0xsoural/status/2129564206244470880 | 2026-12-06 | Baseline, batches, guardrails, trigger+diff |
 | Loop engineering (217-repo study) | @iiiichigo_chan | https://x.com/iiiichigo_chan/status/2118397992239571196 | 2026-11-05 | Check ownership, harness caps, stall exits, verifier theater, graph-last |
 | Harness Engineering ($9 vs $200) | @0xkvro | https://x.com/0xkvro/status/2131709058394530010 | 2026-12-12 | Symptom→file map, known-good start, scope/test guards, log-only gates (vendor $ figures are anecdotal single runs) |
-| Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-15 | Complementary verification/statechart skills |
-| **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-15 | Complementary course-style agent skills |
+| Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-14 | Complementary verification/statechart skills |
+| **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-14 | Complementary course-style agent skills |
 
 **Standing rules:** reload every run (rules/skills/description)—not chat memory alone (@fleyta88 vs @m4lkxx).
 
