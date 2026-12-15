@@ -1,0 +1,27 @@
+---
+name: review-agent-systems
+description: >-
+  Review loops, crews, and skills with a failure-mode checklist and evidence
+  ladder. Use before automation, after incidents, or when cost/quality drifts.
+---
+
+# Review agent systems
+
+## When to use
+
+Before schedules/handoffs; after false greens; when adding agents or skills.
+
+## Process
+
+1. `failure-mode-checklist.md` — pass/fail/n/a with evidence.
+2. Evidence rank: deterministic → observable → independent → self-report.
+3. Gates: cost of undo; freeze passed graph nodes.
+4. Autonomy: `design-agent-loop/autonomy-rungs.md`; reversible vs irreversible stops.
+5. Cost/crew: `staff-a-crew` helpers; unattended = allow-list or draft (no fixed expiry time).
+6. Fixes: structure (API/CI/lint) before new prose.
+
+## Return
+
+Checklist table, top three structural changes, patch suggestions.
+
+See `encode-agent-lessons` for recurring mistakes. Command `/review-loop` loads this skill.

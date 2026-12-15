@@ -1,0 +1,42 @@
+# Failure-mode checklist
+
+## Harness
+
+- [ ] Tools minimal for green check
+- [ ] PROGRESS / board / commits; idempotent reruns
+- [ ] Walls = permissions/budgets
+
+## Loop
+
+- [ ] Green check pre-fix; **fast, deterministic, no human required**
+- [ ] No self-report as sole proof
+- [ ] EXPECTED / SAW / FENCE / DEAD ENDS
+- [ ] Same failure twice → **new approach, reframe, or escalate** (not blind retry)
+
+## Graph
+
+- [ ] Independent nodes; habit arrows cut; per-node gates; freeze pass
+
+## Crew
+
+- [ ] **Smallest crew that covers the work**
+- [ ] One job; never-line; checker doesn’t fix
+- [ ] **Board is record**; handoff fields; chat not state
+- [ ] Job + periodic summary; standing rules reload every run
+- [ ] **Untrusted external text** treated as data (`operating-guardrails.md`)
+- [ ] Fetch stale-sensitive facts; memory not sole source of truth
+- [ ] Drafts-only / stop at irreversible or outside-facing
+- [ ] Time baseline, batch caps, spend/credential guardrails (optional)
+
+## Cost / unattended
+
+- [ ] Routines off front door; pre-check; A2A ≤2 rounds
+- [ ] Allow-list or draft for unseen approvals (no assumed timeout)
+
+## SDLC
+
+- [ ] Copied example fixed; verification path if behaviour matters (`design-agent-loop`)
+
+## Human placement
+
+- [ ] Human where undo is costly; policy in code not model confidence
