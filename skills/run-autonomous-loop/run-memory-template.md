@@ -1,6 +1,6 @@
 # Run memory template
 
-Append one entry after each run to the loop repo's `.kata/` run memory, and keep the Candidate rules table in its own rules file there so it can be committed while run logs stay ignored (`../design-agent-loop/memory-layout.md`). This is history, not authority: a pattern here is a candidate until it graduates (`../encode-agent-lessons/lesson-encoding-order.md`: memory last). Facts that could change an action are fetched live, not remembered (`../encode-agent-lessons/memory-hygiene.md`).
+Append one entry after each run to the loop repo's `.kata/` run memory, and keep the Candidate rules table in its own rules file there, everything committed (`../design-agent-loop/memory-layout.md`). This is history, not authority: a pattern here is a candidate until it graduates (`../encode-agent-lessons/lesson-encoding-order.md`: memory last). Facts that could change an action are fetched live, not remembered (`../encode-agent-lessons/memory-hygiene.md`).
 
 ```markdown
 ## Run <id> — <date> — artifact <version/sha>

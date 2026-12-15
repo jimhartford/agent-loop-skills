@@ -7,7 +7,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkMemory, evidenceProblems, specFingerprint } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+import { checkMemory, evidenceProblems, specFingerprint, playableRequirements } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
 import { fingerprint as specFp } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/check-kata-memory.mjs");
@@ -120,33 +120,94 @@ test("cited evidence must resolve: a real commit or an existing, unignored outpu
   fails(prog("- tests: pass (tmp/test.out)"), /does not resolve/);
 });
 
-const report = (sha, spec, fp, { defects = [], verdict = "- [x] No open escaped defects → run may complete\n- [ ] Open escaped defects → not done" } = {}) =>
-  "# Acceptance round\n" + stamp(sha) + "\n\n## Artifact\n" + sha + "\n\n## Spec\n" + spec + " fingerprint " + fp + "\n\n## Escaped defects\n" +
-  "| What failed | Spec | Check | Evidence |\n| --- | --- | --- | --- |\n" + defects.map((d) => "| " + d + " | unspecified | e2e | shot.png |\n").join("") +
+const report = (sha, spec, fp, { defects = [], criteria, verdict = "- [x] No open escaped defects → run may complete\n- [ ] Open escaped defects → not done" } = {}) =>
+  "# Acceptance round\n" + stamp(sha) + "\n\n## Artifact\n" + sha + "\n\n## Spec\n" + spec + " fingerprint " + fp + "\n\n## Criteria\n" +
+  "| Criterion | Status | Evidence |\n| --- | --- | --- |\n" + (criteria ?? [["Hero moves on arrow keys", "verified", ".kata/acceptance/evidence/move.png"]]).map((c) => "| " + c.join(" | ") + " |\n").join("") +
+  "\n## Escaped defects\n| What failed | Spec | Check | Evidence |\n| --- | --- | --- | --- |\n" + defects.map((d) => "| " + d + " | unspecified | e2e | shot.png |\n").join("") +
   "\n## Verdict\n" + verdict + "\n";
 
-test("acceptance: --acceptance needs a report; the newest round must be clean, current, and on the signed spec", () => {
+const SPEC = (sha) =>
+  "# Spec\n" + stamp(sha) + "\n\n## Acceptance criteria (green-check)\n\n### Requirements\n" +
+  "- Hero moves on arrow keys [stated: \"moves\"]\n  check: " + "`" + "npm run e2e" + "`" + "\n" +
+  "- Unit tests pass [derived: conversation]\n  check: " + "`" + "npm test" + "`" + "\n  play: none (no user-visible behaviour)\n" +
+  "\n### Test affordances\n- ?level=N starts at level N in the test build [derived: conversation]\n  check: " + "`" + "npm run no-affordance" + "`" + "\n" +
+  "\n### Must not change\n- x\n\n## Sign-off\nFingerprint: x\n";
+
+// A repo at done: signed spec, committed evidence, progress, and run log; returns the played commit.
+const doneRepo = () => {
   const { dir, sha } = repo();
-  const specText = "# Spec\n" + stamp(sha) + "\nbody\n\n## Sign-off\nFingerprint: x\n";
-  commit(dir, ".kata/specs/app.md", specText);
-  const fp = specFingerprint(specText);
-  assert.equal(fp, specFp(specText), "same fingerprint as check-spec");
+  const specText = SPEC(sha);
+  put(dir, ".kata/specs/app.md", specText);
+  put(dir, ".kata/acceptance/evidence/move.png", "png");
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n");
+  put(dir, ".kata/run-log.jsonl", JSON.stringify({ cmd: "npm test", exit: 0 }) + "\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "kata");
+  return { dir, sha, fp: specFingerprint(specText) };
+};
+const S = ".kata/specs/app.md";
+
+test("acceptance: --acceptance needs a report; the newest round must be clean, current, and on the signed spec", () => {
+  const { dir, sha, fp } = doneRepo();
+  assert.equal(fp, specFp(SPEC(sha)), "same fingerprint as check-spec");
   fails(checkMemory(dir, { acceptance: true }), /no \.kata\/acceptance\/round-<n>\.md/);
   assert.deepEqual(checkMemory(dir).problems, [], "without the flag a missing report is fine");
 
-  put(dir, ".kata/acceptance/round-1.md", report(sha, ".kata/specs/app.md", fp, { defects: ["hero stuck in wall"] }));
+  put(dir, ".kata/acceptance/round-1.md", report(sha, S, fp, { defects: ["hero stuck in wall"] }));
   fails(checkMemory(dir), /round-1\.md: 1 escaped defect\(s\) open/);
-  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp));
+  put(dir, ".kata/acceptance/round-2.md", report(sha, S, fp));
   assert.deepEqual(checkMemory(dir, { acceptance: true }).problems, [], "only the newest round decides");
 
-  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", "000000000000"));
+  put(dir, ".kata/acceptance/round-2.md", report(sha, S, "000000000000"));
   fails(checkMemory(dir), /fingerprint 000000000000 is not the current/);
-  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp, { verdict: "- [ ] No open escaped defects\n- [x] Open escaped defects" }));
+  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/gone.md", fp));
+  fails(checkMemory(dir), /spec \.kata\/specs\/gone\.md does not exist/);
+  put(dir, ".kata/acceptance/round-2.md", report(sha, S, fp, { verdict: "- [ ] No open escaped defects\n- [x] Open escaped defects" }));
   fails(checkMemory(dir), /Verdict does not check/);
 
-  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp));
+  put(dir, ".kata/acceptance/round-2.md", report(sha, S, fp));
   commit(dir, "src/app.js", "fix after the checker ran");
   fails(checkMemory(dir), /round-2\.md: stale; 1 code commit\(s\).*new fresh checker/);
   const r = spawnSync(process.execPath, [SCRIPT, "--root", dir, "--acceptance"], { encoding: "utf8" });
   assert.equal(r.status, 1, r.stdout);
+});
+
+test("acceptance: every playable spec requirement is verified in the newest round with committed evidence", () => {
+  const { dir, sha, fp } = doneRepo();
+  const with_ = (criteria) => {
+    put(dir, ".kata/acceptance/round-1.md", report(sha, S, fp, { criteria }));
+    return checkMemory(dir, { acceptance: true });
+  };
+  fails(with_([]), /criterion "Hero moves on arrow keys" has no row/);
+  fails(with_([["Hero moves on arrow keys", "not verified (never reached)", ""]]), /is not verified in this round/);
+  fails(with_([["Hero moves on arrow keys", "verified", ""]]), /no evidence file/);
+  fails(with_([["Hero moves on arrow keys", "verified", "/opt/cursor/artifacts/move.png"]]), /does not exist under the repo root/);
+  put(dir, ".kata/acceptance/evidence/new.png", "png");
+  fails(with_([["Hero moves on arrow keys", "verified", ".kata/acceptance/evidence/new.png"]]), /new\.png is not committed/);
+  fails(with_([["Hero moves on arrow keys", "verified via ?cheat=1", ".kata/acceptance/evidence/move.png"]]), /affordance \?cheat=1 is not listed/);
+  assert.deepEqual(with_([["Hero moves on arrow keys", "verified via ?level=N", ".kata/acceptance/evidence/move.png"]]).problems, []);
+  assert.deepEqual(playableRequirements(SPEC(sha)), ["Hero moves on arrow keys"], "play: none in the signed spec exempts a requirement");
+});
+
+test("--done: progress and the run log must exist and be committed, not gitignored", () => {
+  const { dir } = repo();
+  commit(dir, ".gitignore", ".kata/progress*.md\n.kata/run-log.jsonl\n");
+  const { sha } = { sha: git(dir, "rev-parse", "--short", "HEAD").stdout.trim() };
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n");
+  fails(checkMemory(dir, { done: true }), /run-log\.jsonl missing at done/);
+  put(dir, ".kata/run-log.jsonl", "{}\n");
+  fails(checkMemory(dir, { done: true }), /progress\.md is not committed \(it is gitignored/);
+  assert.deepEqual(checkMemory(dir).problems, [], "mid-run exits don't need them committed");
+  const r = spawnSync(process.execPath, [SCRIPT, "--root", dir, "--done"], { encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout);
+});
+
+test("a stamp commit missing from a shallow clone says how to fix CI", () => {
+  const { dir, sha } = repo();
+  commit(dir, "src/app.js", "2");
+  commit(dir, ".kata/progress.md", "# Progress\n" + stamp(git(dir, "rev-parse", "--short", "HEAD").stdout.trim()) + "\n- first: " + sha + "\n");
+  const shallow = mkdtempSync(join(tmpdir(), "kata-shallow-"));
+  spawnSync("git", ["clone", "-q", "--depth", "1", "file://" + dir, shallow]);
+  put(shallow, ".kata/specs/a.md", stamp(sha) + "\n");
+  fails(checkMemory(shallow), /not in this repo \(this is a shallow clone: .*fetch-depth: 0\)/);
 });

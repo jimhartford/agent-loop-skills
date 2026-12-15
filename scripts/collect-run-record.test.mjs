@@ -40,10 +40,11 @@ test("collectRunRecord lists non-zero exits from .kata/run-log.jsonl", () => {
   assert.ok(lines.some((l) => /Local check failed.*npm test.*exit 1/.test(l)));
   assert.ok(!lines.some((l) => /lint/.test(l)));
 });
-test("--exec runs the command, logs a non-zero exit at once, and passes its exit code through", () => {
+test("--exec runs the command, logs its exit at once, and passes its exit code through", () => {
   const dir = mkdtempSync(join(tmpdir(), "kata-record-"));
   assert.equal(execLogged(dir, "true"), 0);
-  assert.equal(existsSync(join(dir, ".kata/run-log.jsonl")), false, "a pass is not a mistake");
+  assert.equal(existsSync(join(dir, ".kata/run-log.jsonl")), true, "every run is recorded");
+  assert.ok(!collectRunRecord(dir).some((l) => /Local check failed/.test(l)), "a pass is not a mistake");
   const r = spawnSync(process.execPath, [SCRIPT, "--root", dir, "--exec", "--", "sh", "-c", "exit 4"], { encoding: "utf8" });
   assert.equal(r.status, 4);
   assert.ok(collectRunRecord(dir).some((l) => /Local check failed: .sh -c exit 4. exit 4/.test(l)));

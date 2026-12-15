@@ -4,7 +4,11 @@ After green, the **builder's loop** runs its own checker. Independence means a *
 
 **Stop at the first blocker:** if a defect stops normal play or use (crash, stuck state, input that does nothing), the checker reports that round at once with what it has—don't keep probing a broken build; the next fresh checker continues after the fix.
 
-The checker saves each round as `.kata/acceptance/round-<n>.md` (the template below), stamped with the commit it played (`memory-layout.md`), and fills the escaped-defects table (spec-backed and unspecified). The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
+The checker saves each round as `.kata/acceptance/round-<n>.md` (the template below), stamped with the commit it played (`memory-layout.md`). It lists **every spec requirement** under Criteria as verified in this round, with evidence, or not verified; a criterion verified only in an earlier round counts as not verified. Evidence files (screenshots, recordings, logs) go in the repo under `.kata/acceptance/evidence/round-<n>/` and are committed with the report; a path on the checker's machine is not evidence. It also fills the escaped-defects table (spec-backed and unspecified).
+
+**Hard-to-reach states** (a later level, a score threshold): the checker still uses input only, but may start from a state set by a **test affordance** the signed spec lists under `### Test affordances` (e.g. `?level=3` in a test build), with a check that it is off in the production build. An affordance only sets the starting state; the behaviour under test still happens through input. Mark its use in the status: `verified via <affordance>`.
+
+**Finish CI and tooling commits before the final round:** any commit outside `.kata/` after the played commit makes the round stale. The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
 
 ```markdown
 ## Artifact
@@ -17,6 +21,11 @@ repo: <owner/name> @ <commit played> · source: fresh checker <session or job id
 1. ...
 2. ...
 
+## Criteria
+| Criterion (each spec requirement, as written) | Status (verified / verified via <affordance> / not verified) | Evidence (committed path) |
+| --- | --- | --- |
+| ... | ... | .kata/acceptance/evidence/round-<n>/... |
+
 ## Escaped defects
 | What failed | Spec (criterion or **unspecified**) | Check that should have caught it | Evidence |
 | --- | --- | --- | --- |
@@ -27,4 +36,4 @@ repo: <owner/name> @ <commit played> · source: fresh checker <session or job id
 - [ ] Open escaped defects → not done; log each row above
 ```
 
-`scripts/check-kata-memory.mjs --root <repo> --acceptance` reads the newest round and fails on any defect row, an unchecked verdict, a spec fingerprint that is not current, or code committed after the played commit. The builder never edits a round; fixes get a new round. Feed fixed defects into `../encode-agent-lessons/SKILL.md`.
+`scripts/check-kata-memory.mjs --root <repo> --acceptance` reads the newest round and fails on any defect row, an unchecked verdict, a spec fingerprint that is not current, code committed after the played commit, a spec requirement not verified in that round (unless the signed spec marks it `play: none`), an affordance the spec doesn't list, or evidence that isn't committed in the repo. The builder never edits a round; fixes get a new round. Feed fixed defects into `../encode-agent-lessons/SKILL.md`.

@@ -20,7 +20,9 @@ Working memory lives in the repo it is about: `<repo root>/.kata/`. The repo roo
   acceptance/round-<n>.md
                      fresh checker reports (acceptance-check-template.md); the
                      newest one is the user-facing acceptance gate
-  run-log.jsonl      failed local commands, logged as they happen by
+  acceptance/evidence/round-<n>/
+                     the checker's screenshots and logs, cited by that round
+  run-log.jsonl      every local check run, logged as it happens by
                      scripts/collect-run-record.mjs --exec and check-spec.mjs --run
 ```
 
@@ -36,14 +38,9 @@ One coordinating note, kept as the progress file in the `.kata/` of the repo tha
 
 The team's choice; state it in the repo's `AGENTS.md` or README. Default:
 
-- **Commit** `specs/`, `acceptance/`, and rules.md. They are reviewed and versioned like code, which is what a team needs before trusting them. Specs hold the owner's exact ask and facts derived from the conversation; in a public repo, review that text before committing, or ignore `specs/` there.
-- **May ignore** progress and run logs. Keep them if reviewers audit runs from evidence links. Do not cite an ignored or uncommitted progress/run file as proof; link CI URLs, SHAs, or committed command-output files instead.
+- **Commit** everything in `.kata/`: specs, acceptance rounds and their evidence, progress, run memory, `run-log.jsonl`, and rules.md. They are the run's audit record, reviewed and versioned like code; `scripts/check-kata-memory.mjs --done` fails when progress or the run log is missing or not committed. Specs hold the owner's exact ask and facts derived from the conversation; in a public repo, review that text before committing.
 
 Every pass or fail claim in progress or run memory must name evidence: a CI run URL, a commit SHA, or a path to committed command output—not bare pass, ok, or green (`scripts/check-kata-memory.mjs` flags missing links).
-
-```gitignore
-.kata/progress*.md
-.kata/run-memory.md
-```
+Don't gitignore anything under `.kata/`.
 
 Never put secrets or credentials in `.kata/`, committed or not.

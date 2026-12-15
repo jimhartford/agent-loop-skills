@@ -130,12 +130,15 @@ export function existenceOnly(cmd) {
   return parts.length > 0 && parts.every((p) => /^(?:test|\[)\s+(?:!\s+)?-[a-zA-Z]\s+\S+(?:\s+\])?$/.test(p) || /^ls(?:\s|$)/.test(p));
 }
 
-// Appends each failed check to <root>/.kata/run-log.jsonl (when .kata/ exists) so collect-run-record sees it.
-export function logFailures(root, ran, now = new Date()) {
+// Appends each failed check, then one summary row, to <root>/.kata/run-log.jsonl (when .kata/ exists),
+// so the committed run log records every gate run and collect-run-record sees each failure.
+export function logFailures(root, ran, now = new Date(), spec = "spec") {
   const dir = join(root, ".kata");
   if (!existsSync(dir)) return 0;
   const failed = ran.filter((c) => !c.ok);
-  for (const c of failed) appendFileSync(join(dir, "run-log.jsonl"), JSON.stringify({ ts: now.toISOString(), cmd: c.cmd, exit: c.exit ?? "fail", source: "check-spec" }) + "\n");
+  const row = (o) => appendFileSync(join(dir, "run-log.jsonl"), JSON.stringify({ ts: now.toISOString(), ...o, source: "check-spec" }) + "\n");
+  for (const c of failed) row({ cmd: c.cmd, exit: c.exit ?? "fail" });
+  row({ cmd: "check-spec --run " + spec, exit: failed.length || !ran.length ? 1 : 0 });
   return failed.length;
 }
 
@@ -295,6 +298,8 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
       const label = 'Requirement "' + short(untag(r.text)) + '"';
       checkTags(label, r.text, untag(r.text));
       runnable(label, r, true);
+      const play = r.extra.map((l) => /^play:\s*(.*)$/i.exec(l)).find(Boolean);
+      if (play && !/^none\b\W*\w+/i.test(play[1].trim())) problems.push(label + ": play: takes only none plus the reason a user cannot see it (play: none — <reason>)");
     }
     const keep = list("must not change", "Must not change");
     if (ac["must not change"] && !keep.length) problems.push("Acceptance criteria: Must not change is empty; list behaviour that must stay the same");
@@ -304,6 +309,12 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
       runnable(label, k);
     }
     list("working hypotheses", "Working hypotheses");
+    // Optional: test-build-only setup a checker may use to reach a state (e.g. ?level=3); each proves it is off in production.
+    for (const t of items(ac["test affordances"] ?? [])) {
+      const label = 'Test affordance "' + short(untag(t.text)) + '"';
+      checkTags(label, t.text, untag(t.text));
+      runnable(label, t, false);
+    }
     if (S["acceptance criteria"] && !(ac["check location"] ?? []).join(" ").trim()) problems.push("Acceptance criteria: ### Check location is empty");
 
     for (const [name, label] of [["in scope", "In scope"], ["out of scope", "Out of scope"]]) {
@@ -366,7 +377,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(r.ok ? 0 : 1);
   }
   const ran = runChecks(r.checks, root, { timeoutMs: timeout * 1000 });
-  logFailures(root, ran);
+  logFailures(root, ran, new Date(), relative(resolve(root), resolve(file)));
   for (const c of ran) console.log((c.ok ? "PASS " : "FAIL ") + c.label + ": `" + c.cmd + "` " + c.result);
   const failed = ran.filter((c) => !c.ok).length;
   if (!ran.length) console.log("CHECKS FAILED: the spec has no check: commands to run");
