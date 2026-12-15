@@ -1,0 +1,75 @@
+// node --test scripts/check-kata-memory.test.mjs
+// Tests the .kata memory stamp checker against throwaway repos.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { checkMemory } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+
+const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/check-kata-memory.mjs");
+const git = (dir, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-C", dir, ...a], { encoding: "utf8" });
+const put = (dir, name, body) => {
+  mkdirSync(dirname(join(dir, name)), { recursive: true });
+  writeFileSync(join(dir, name), body);
+};
+const commit = (dir, name, body) => {
+  put(dir, name, body);
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", name);
+  return git(dir, "rev-parse", "--short", "HEAD").stdout.trim();
+};
+const repo = () => {
+  const dir = mkdtempSync(join(tmpdir(), "kata-mem-"));
+  git(dir, "init", "-q");
+  return { dir, sha: commit(dir, "src/app.js", "1") };
+};
+const stamp = (sha) => "repo: acme/app @ " + sha + " · source: npm test · checked: 2026-12-15";
+const fails = (r, pattern) => {
+  assert.equal(r.ok, false, "expected failure");
+  assert.ok(r.problems.some((p) => pattern.test(p)), "no problem matching " + pattern + " in:\n" + r.problems.join("\n"));
+};
+
+test("baseline: stamped progress, spec, and run memory pass, and the CLI says so", () => {
+  const { dir, sha } = repo();
+  put(dir, ".kata/progress.md", "# Progress: t\n" + stamp(sha) + "\n");
+  put(dir, ".kata/specs/app.md", "# Spec: t\n" + stamp(sha) + "\n");
+  put(dir, ".kata/run-memory.md", "## Run 1\n- " + stamp(sha) + "\n\n## Run 2\n- " + stamp(sha) + "\n");
+  assert.deepEqual(checkMemory(dir).problems, []);
+  const r = spawnSync(process.execPath, [SCRIPT, "--root", dir], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /MEMORY OK \(4 entries\)/);
+});
+
+test("a file or run entry without the stamp fails, and so does a placeholder commit", () => {
+  const { dir, sha } = repo();
+  put(dir, ".kata/progress.md", "# Progress: t\nrepo: kata-pacman @ (see commit) · source: spec · checked: 2026-12-15\n");
+  put(dir, ".kata/run-memory.md", "## Run 1\n- " + stamp(sha) + "\n\n## Run 2\n- Result: green\n");
+  const r = checkMemory(dir);
+  fails(r, /progress\.md: no stamp/);
+  fails(r, /run-memory\.md "Run 2": no stamp/);
+  assert.ok(!r.problems.some((p) => /Run 1/.test(p)));
+});
+
+test("a stamp commit that is not in the repo fails", () => {
+  const { dir } = repo();
+  put(dir, ".kata/progress.md", stamp("deadbee") + "\n");
+  fails(checkMemory(dir), /stamp commit deadbee is not in this repo/);
+});
+
+test("progress is stale once code is committed after its stamp; .kata-only commits don't count", () => {
+  const { dir, sha } = repo();
+  commit(dir, ".kata/progress.md", stamp(sha) + "\n");
+  assert.deepEqual(checkMemory(dir).problems, []);
+  commit(dir, "src/app.js", "2");
+  fails(checkMemory(dir), /progress\.md: stale; 1 code commit\(s\) since/);
+});
+
+test("no .kata folder fails closed; outside git only the stamp shape is checked", () => {
+  fails(checkMemory(mkdtempSync(join(tmpdir(), "kata-mem-"))), /no \.kata\/ folder/);
+  const dir = mkdtempSync(join(tmpdir(), "kata-mem-"));
+  put(dir, ".kata/progress.md", stamp("abc1234") + "\n");
+  assert.deepEqual(checkMemory(dir).problems, []);
+});

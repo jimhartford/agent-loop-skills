@@ -48,7 +48,7 @@ A value with no tag is an assumption, and the checker fails it.
 ## Process
 
 1. **Capture the ask.** Paste it unedited into the Ask section of `spec-template.md`, saved under the target repo's `.kata/specs/` (`../design-agent-loop/memory-layout.md`). **Done when:** the Ask is the owner's exact words.
-2. **Extract what is stated.** Add each fact the ask states to Facts, tagged `[stated: "..."]` with the owner's words. Don't widen, restate, or fill in. **Done when:** every fact so far quotes the ask.
+2. **Extract what is stated.** Add each fact the ask states to Facts, tagged `[stated: "..."]` with the owner's words. Every Facts line reads `- Field: value [tag]`; the checker parses no other shape. Don't widen, restate, or fill in. **Done when:** every fact so far quotes the ask.
 3. **Gather context.** Before writing any question, look for the answers yourself: code, configs, tests, CI, docs, linked tickets or PRs, and earlier conversation. List every source you checked under Sources checked, including those that had nothing. Record each fact found as `[derived: path:line]` or `[derived: conversation]`. If sources disagree, cite both and leave the field blank. **Done when:** every field the spec needs is stated, derived with a citation, or `[blank]`.
 4. **Ask only what is left.** Write one question per blank that would change the spec, following `question-rules.md`: tied to its field, saying what the answer changes, with a "not derivable" note naming where you looked. Drop a field whose answer would change nothing. Run `node scripts/check-spec.mjs --stage questions --root <repo> <spec>`, then send the questions as one batch. **Done when:** the check passes: every blank has a question, every question maps to a blank, and none asks about a stated or derivable fact.
 5. **Wait for answers.** Tag answers `[answer: Qn]` and "you decide" replies `[delegated: Qn]` with the value you chose. A field nobody answered stays `[blank: Qn]`; never guess or default silently. If an answer opens new fields, go back to step 3. **Done when:** no blanks remain, or the owner has been told which ones still block.
@@ -62,6 +62,8 @@ A value with no tag is an assumption, and the checker fails it.
 - `--stage questions`: tags, sources, and questions only; blanks are allowed.
 - Default (ready stage): everything above, plus the green-check format, no blanks, and a sign-off matching the current fingerprint.
 - `--root <dir>`: Sources checked must exist under this directory, and each `[derived: path:line]` cite must stay inside it and point at a line the file has. A question fails as derivable when a listed file already labels its field (for example `Delimiter: ;` or `"delimiter":`).
+- With `--root` at the ready stage, it also lists check paths not found yet (a file, folder, or glob a `check:` command names). Specs are signed before the checks exist, so these don't fail READY.
+- `--run --root <dir>` (ready stage): runs every `check:` command from that directory and fails closed: a named path that matches nothing, a non-zero exit, or a timeout (`--timeout <seconds>`, default 300) fails it. `design-agent-loop` requires it to pass before green.
 - `--fingerprint`: prints the fingerprint, the first 12 hex characters of the sha256 of everything above Sign-off.
 
 It checks consistency, not truth. It cannot tell whether a quote was stretched, a derivation misread, or the owner really approved. The derivable test only matches labels, so it backs up step 3 rather than replacing it.
@@ -101,4 +103,4 @@ SIGN-OFF    approved <fingerprint> | waiting
 | `spec-template.md` | Spec sections and line formats |
 | `question-rules.md` | Derive first; which questions to ask, batching, "you decide" answers |
 | `example-spec.md` | A signed example: vague ask, questions, answers, green check |
-| `scripts/check-spec.mjs` | Spec checker (questions stage, ready stage, fingerprint) |
+| `scripts/check-spec.mjs` | Spec checker (questions stage, ready stage, `--run`, fingerprint) |

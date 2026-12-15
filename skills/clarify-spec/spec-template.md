@@ -4,6 +4,7 @@ One spec per ask, kept as a markdown file in the target repo's `.kata/specs/` fo
 
 ```markdown
 # Spec: <short title>
+repo: <owner/name> @ <commit> · source: conversation · checked: <date>
 
 ## Ask
 > <the owner's exact words, unedited>

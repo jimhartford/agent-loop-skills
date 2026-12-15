@@ -1,4 +1,5 @@
 # Spec: Invoice CSV export
+repo: acme/invoices-app @ 3f2c1ab · source: conversation · checked: 2026-12-15
 
 ## Ask
 > Add a CSV export to the invoices page so finance can pull the monthly numbers.
@@ -55,6 +56,6 @@ CI job `test` runs `npm test`; the export tests are written before the code and 
 - Formats other than CSV [stated: "a CSV export"]
 
 ## Sign-off
-Fingerprint: 5e74521b2399
+Fingerprint: 0ece17e66adb
 Delegated shown: Q3 = invoices-YYYY-MM.csv
-Approved: "approve 5e74521b2399" (owner; conversation, or link to the owner's PR or review approval)
+Approved: "approve 0ece17e66adb" (owner; conversation, or link to the owner's PR or review approval)

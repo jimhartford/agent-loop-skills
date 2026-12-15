@@ -21,7 +21,7 @@ Working memory lives in the repo it is about: `<repo root>/.kata/`. The repo roo
 
 ## Provenance on every entry
 
-Each entry records the repo and commit it came from, plus its source and last-checked date (`../encode-agent-lessons/memory-hygiene.md`), for example `repo: acme/api @ 3f2c1ab · source: src/billing.ts:42 · checked: 2026-12-15`. A fact from repo A never steers work in repo B until it is re-checked in B and recorded there with B's commit.
+Each entry records the repo and commit it came from, plus its source and last-checked date (`../encode-agent-lessons/memory-hygiene.md`), for example `repo: acme/api @ 3f2c1ab · source: src/billing.ts:42 · checked: 2026-12-15`. `scripts/check-kata-memory.mjs --root <repo>` checks it: a stamp on every file (on every `## ` entry in run memory), a commit that exists, and no progress file older than the last code commit. A fact from repo A never steers work in repo B until it is re-checked in B and recorded there with B's commit.
 
 ## Work that spans repos
 

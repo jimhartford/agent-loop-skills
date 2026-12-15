@@ -30,7 +30,7 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `create-bot-from-spec` | Bot spec to bot, only after the owner approves the exact spec |
 | `run-autonomous-loop` | Self-proposed triggers, decisions, and learned rules inside hard budgets, human gates, and drift checks |
 
-Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, `/review-loop` (→ `review-agent-systems`) and `/sync-ladder` commands where the tool supports plugin commands, a dependency-free spec checker (`skills/clarify-spec/scripts/check-spec.mjs`), and session-start hooks that refresh an existing ladder block in your project's `AGENTS.md` (see [Install](#install)).
+Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, `/review-loop` (→ `review-agent-systems`) and `/sync-ladder` commands where the tool supports plugin commands, a dependency-free spec checker (`skills/clarify-spec/scripts/check-spec.mjs`; `--run --root <repo>` runs each spec check and fails closed), a `.kata/` memory stamp checker (`skills/design-agent-loop/scripts/check-kata-memory.mjs --root <repo>`), and session-start hooks that refresh an existing ladder block in your project's `AGENTS.md` (see [Install](#install)).
 
 Tools that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
