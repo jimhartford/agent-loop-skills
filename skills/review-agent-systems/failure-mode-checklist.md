@@ -30,6 +30,7 @@
 - [ ] Fetch stale-sensitive facts; memory not sole source of truth
 - [ ] Drafts-only / stop at irreversible or outside-facing; approvals **batched** via the front door, which specialists don't bypass
 - [ ] Time baseline, batch caps, spend/credential guardrails (optional)
+- [ ] Shared standard derived from measured examples; changed only with approval (`skills/staff-a-crew/operating-guardrails.md`); reports don't invent numbers/quotes and flag thin samples
 
 ## Cost / unattended
 
