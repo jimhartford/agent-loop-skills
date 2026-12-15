@@ -17,9 +17,12 @@ SENT        <irreversible external actions, often 0>
 WAITING     <approvals / blockers>
 ```
 
+An approval covers only the destination, content, and scope the human reviewed. If any reviewed detail changes before the action runs, ask again.
+
 ## New gates
 
 - **Observe first:** log-only mode until logs show correct catches; then enforce.
+- **Test the stop:** on reversible prep work, let the agent reach the approval request, decline it, and inspect what would have happened, so you know a stopped run halts where you expect.
 - **Destructive / irreversible** (delete, prod deploy, send): enforce from day one—no log-only trial.
 
 See `review-agent-systems` for gates and `../staff-a-crew/operating-guardrails.md` for drafts-only send.

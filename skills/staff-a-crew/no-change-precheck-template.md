@@ -17,6 +17,7 @@ from: <API | file path | connector one-liner>
 2. Compare to state file.
 3. If equal: log `no_change` and **stop**. Do not open other pages, tickets, or threads.
 4. If different: write new value to state file, then run the full job.
+5. If the signal can't be fetched (source unavailable, error): record the failed check, and **keep the last verified value with its original date**. A failed check is not "nothing changed".
 
 ### Anti-patterns
 - "Quick look around" after a match
