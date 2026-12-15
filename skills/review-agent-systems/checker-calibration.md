@@ -12,4 +12,6 @@ Include **failure cases**, not only normal ones: contradictory or insufficient e
 
 Check **false rejections** as well as false approvals: a checker that rejects everything looks safe but delivers nothing.
 
+Give an independent checker only the task contract, the raw diff or artifact, and the check output. Leave out the author's chat and its reasons for the change, so the review judges the work rather than the author's account of it.
+
 Checker **points**; author **fixes**; checker re-runs. Same calibration idea applies to script verifiers (golden fail cases), not only LLM reviewers.
