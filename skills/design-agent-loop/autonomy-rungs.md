@@ -22,4 +22,4 @@ WAITING     <approvals / blockers>
 - **Observe first:** log-only mode until logs show correct catches; then enforce.
 - **Destructive / irreversible** (delete, prod deploy, send): enforce from day one—no log-only trial.
 
-See `review-agent-systems` for gates and `staff-a-crew/operating-guardrails.md` for drafts-only send.
+See `review-agent-systems` for gates and `../staff-a-crew/operating-guardrails.md` for drafts-only send.

@@ -42,7 +42,7 @@ Memory bleeds across roles; you re-read everything; bills grow faster than outco
 1. `crew-sheet-template.md` (+ optional `six-seat-example.md`).
 2. First message: job, sources, approvals, never-line; agent **restates rules**.
 3. Dry run → `write-agent-skill` → `work-board-template.md` + `handoff-note-template.md`.
-4. Checker via `review-agent-systems/checker-calibration.md`; guardrails in `operating-guardrails.md`.
+4. Checker via `../review-agent-systems/checker-calibration.md`; guardrails in `operating-guardrails.md`.
 5. Weekly: one change (routine, trigger, skill patch); retire seats idle since the last review that nobody would miss.
 
 ## Helpers
