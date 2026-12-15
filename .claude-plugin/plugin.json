@@ -1,6 +1,6 @@
 {
   "name": "kata",
-  "version": "1.14.1",
+  "version": "1.14.2",
   "description": "A harness that makes agentic development more trustworthy, for individuals and teams: failable checks, verification paths, fail-closed gates, safe autonomy, and signed specs.",
   "author": {
     "name": "jimhartford",

@@ -15,7 +15,7 @@
 
 - `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` when a signed spec exists.
 - `scripts/check-kata-memory.mjs --root <repo> --done` always (progress and run log committed). For **user-facing work** use `--acceptance` instead, which adds: the newest `.kata/acceptance/round-<n>.md` from a fresh-context checker (`acceptance-check-template.md`) reports zero defects and every spec requirement verified, with committed evidence, on the current commit and spec. Start new checker rounds until it does; don't wait on an outside human unless another exit fires.
-- User-facing work: the same checks green **in CI on the PR**, with the run linked. CI needs full git history for the stamp checks (e.g. `actions/checkout` with `fetch-depth: 0`). CI minutes cost money: iterate locally (`collect-run-record.mjs --exec`), keep the PR a draft, and let CI run once when it's marked ready (skip drafts in the workflow).
+- User-facing work: the same checks green **in CI on the PR**, with the run linked. CI needs full git history for the stamp checks (e.g. `actions/checkout` with `fetch-depth: 0`).
 
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 
