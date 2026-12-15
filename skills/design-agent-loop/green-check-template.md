@@ -2,6 +2,14 @@
 
 Write **before** production edits. The check must be **fast, deterministic, and runnable without a human** (script/CI, not "ask the engineer if it looks OK").
 
+## Who owns the check
+
+The agent **must not edit its own check**. Keep verifiers in CI config, a script path, or another scope the agent cannot write—otherwise the loop can “green” itself.
+
+Prefer checks that **run commands** (exit code, diff, fixture) over the **model judging its own transcript** (weak proof, verifier theater).
+
+Watch for **verifier theater**: checks that pass without exercising intent (always-green script, unrelated test, lint-only on behaviour changes).
+
 ```markdown
 ## Task
 <one sentence>
@@ -14,9 +22,12 @@ Write **before** production edits. The check must be **fast, deterministic, and 
 - <fixture, trace, screenshot with expected signal>
 
 ## Anti-green
-- Agent self-report
+- Agent self-report or model-as-judge
 - Tests that already passed before the change
 - Lint-only with no behavioural claim
+
+## Check location (out of agent write scope)
+<CI job | script path | harness-owned file>
 
 ## Commands
 1. ...

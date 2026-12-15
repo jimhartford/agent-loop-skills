@@ -9,6 +9,7 @@ Paraphrased attributions only—no article text in this repo.
 | Stop Chatting… Staffing a Crew | @fleyta88 | https://x.com/fleyta88/status/2129530751725064296 | Added 2026-12-15 | Crew sheet, skills before schedules, handoffs |
 | 6 Bots, Smaller Bill | @m4lkxx | https://x.com/m4lkxx/status/2115775972536434946 | Added 2026-12-15 | Cost leaks, board, autonomy rungs |
 | A Day of My Week Back in 14 Days | @0xsoural | https://x.com/0xsoural/status/2129564206244470880 | 2026-12-06 | Baseline, batches, guardrails, trigger+diff |
+| Loop engineering (217-repo study) | @iiiichigo_chan | https://x.com/iiiichigo_chan/status/2118397992239571196 | 2026-11-05 | Check ownership, harness caps, stall exits, verifier theater, graph-last |
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-15 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-15 | Complementary course-style agent skills |
 

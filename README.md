@@ -4,6 +4,8 @@
 
 Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md) (no article text in repo).
 
+Public evidence that autonomous loops improve outcomes is still thin: an analysis of 217 public “loop” repositories reported no systematic evidence yet, and most lacked verifiers, stop rules, durable state, or cost records ([@iiiichigo_chan](https://x.com/iiiichigo_chan/status/2118397992239571196)). This plugin focuses on making loops **safe and checkable** anyway.
+
 ## Skills (5)
 
 | Skill | Focus |
