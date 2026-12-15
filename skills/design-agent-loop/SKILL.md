@@ -27,7 +27,7 @@ description: >-
 4. **Harness** (L1–2): smallest tools for that check; `PROGRESS-template.md` + walls (sandbox, **harness-enforced** budgets/turn caps)—not wishes.
 5. **Verification paths** when behaviour matters (`verification-path-template.md`). Optional: pstack `create-verification-skill`, `statechart` if installed.
 6. **Loop feedback** (L4): `feedback-shape.md`, `loop-exits.md`. **Build work:** **one unit per run**, each with its own proof (`../staff-a-crew/run-batch-limits.md`).
-7. **Graph last** (L5–6): only when work **splits cleanly** and **each node has its own check**. Multi-agent helps **divisible** work; hurts **one sequential plan** you are still discovering—stay in one loop until the check and splits are obvious. Run branches in parallel only when each has its inputs ready and they don't edit the same artifact; branches that all wait on the same missing input, or collide on one file, add coordination without saving time.
+7. **Graph last** (L5–6): only when work **splits cleanly** and **each node has its own check**. Multi-agent helps **divisible** work; hurts **one sequential plan** you are still discovering—stay in one loop until the check and splits are obvious. Run branches in parallel only when each has its inputs ready and they don't edit the same artifact; branches that all wait on the same missing input, or collide on one file, add coordination without saving time. When agents can queue follow-up tasks themselves, cap how many each task may spawn and give the queue a budget; have every spawned task read the shared facts and dead ends first, so parallel workers don't repeat the same failed approach.
 8. **Gates + rungs** (`autonomy-rungs.md`): freeze passed nodes; cost of undo; stop at irreversible steps.
 
 ## Key rules

@@ -21,6 +21,10 @@ When stored rules, skills, or notes disagree, an agent may quietly pick one and 
 
 For stored facts about the outside world that cannot be fetched live, record when the fact was **last checked**. Flag old ones for re-confirmation, but skip entries with no real date rather than assigning one. A date cutoff is a filter, not judgment, and drifting numbers across entries are easy to miss.
 
+### Self-made rules
+
+Separate facts the run observed, with their evidence, from rules the agent wrote for itself during long tasks. Keep the facts; list the self-made rules and propose dropping the ones nobody asked for, since they accumulate as overcaution. Propose only; shared standards change only with human approval (`../staff-a-crew/operating-guardrails.md`), and a rule that may still help is ablated before it is dropped (`ablation-workflow.md`).
+
 ### After correction
 
 Write the **general rule** into playbook/skill/check; ablate chat-only reminders.
