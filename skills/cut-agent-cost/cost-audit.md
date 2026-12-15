@@ -1,6 +1,10 @@
 # 15-minute cost audit
 
 ```markdown
+## 0. Time baseline (optional, high signal)
+Before first automation: log one normal week of the work with start/end times per category.
+After 1–2 weeks on the new setup: re-measure the same way. See `prove-value-baseline.md`.
+
 ## 1. Export usage
 Pull usage from your platform dashboard (export if available).
 Do not share raw exports publicly—they often contain account identifiers.

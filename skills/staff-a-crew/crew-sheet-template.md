@@ -28,4 +28,6 @@ Put durable rules where the platform **reloads every run** (description, rules f
 
 ## Shared infrastructure
 
-- Credentials per environment; shared runtime is usually **not** a security boundary between agents.
+- Shared runtime is **not** a security boundary between agents—and a **saved login there often reaches every agent**; scope sensitive credentials to the one seat that needs them.
+- Periodic **summary cadence** (e.g. weekly): human reviews done/waiting; do not skip.
+- Max **items per run** per specialist: see `cut-agent-cost/run-batch-limits.md`.

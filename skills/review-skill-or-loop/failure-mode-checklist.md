@@ -36,6 +36,7 @@ Mark each line **pass / fail / n/a** with evidence.
 - [ ] One reliable manual run before automation
 - [ ] No-data / stale-data policy explicit
 - [ ] Receipts required (links, logs, explicit skips)
+- [ ] (Optional) Time baseline before/after; batch cap; job+summary; spend/credential guardrails (`staff-a-crew/operating-guardrails.md`)
 
 ## Autonomy and gates
 

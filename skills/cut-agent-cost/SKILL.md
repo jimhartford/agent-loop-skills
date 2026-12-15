@@ -38,6 +38,8 @@ description: >-
 | `no-change-precheck-template.md` | Stop before full run when state unchanged |
 | `cost-audit.md` | 15-minute usage review |
 | `usage-leaks.md` | Nine common leak patterns |
+| `prove-value-baseline.md` | Log human week before/after automation |
+| `run-batch-limits.md` | Cap items per run |
 
 ## Return
 

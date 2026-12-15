@@ -1,6 +1,6 @@
 {
   "name": "agent-loop-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews in Cursor.",
   "author": {
     "name": "jimhartford"

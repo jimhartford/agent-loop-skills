@@ -22,6 +22,8 @@ Generic pattern for any platform with durable agents, skills, and automation. *(
 - **Six-seat cap** — chief, ops, checker, two specialists, misc; see `six-seat-roles.md`.
 - **Board over chat** — five statuses; agents move own cards (`work-board-template.md`).
 - **Cost** — routines not on chief; see `cut-agent-cost`.
+- **Prove it** — log a human-week baseline before/after (`cut-agent-cost/prove-value-baseline.md`).
+- **Guardrails** — spend limits, credential scope, escalation, drafts-only send (`operating-guardrails.md`).
 
 ## When to use
 
@@ -47,6 +49,7 @@ Generic pattern for any platform with durable agents, skills, and automation. *(
 | `handoff-note-template.md` | Board-aligned handoff fields |
 | `six-seat-roles.md` | Chief / ops / checker / specialists / misc |
 | `work-board-template.md` | Five-status board |
+| `operating-guardrails.md` | Job+summary, spend, creds, escalation, trigger+diff |
 
 ## Unattended approvals
 
