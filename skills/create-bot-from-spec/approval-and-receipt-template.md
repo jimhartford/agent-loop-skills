@@ -37,7 +37,7 @@ What counts as approval is defined once, in the stop rule of `SKILL.md`.
 - Mode: new | update <bot> | hand-off to owner
 - Bot ID / location: <as reported by the platform>
 - Approved fingerprint: <12 hex chars>
-- Approval: "<owner's words>" (<when, this conversation>)
+- Approval: "<owner's words>" (<when; conversation, or link to the owner's PR or review approval>)
 - Created with: <platform tool | app | hand-off to owner>
 - Read-back: matches | differs: <fields> | unverified: <why> (never reported as done)
 - Routines: <name>: paused | dry-run | enabled after supervised run

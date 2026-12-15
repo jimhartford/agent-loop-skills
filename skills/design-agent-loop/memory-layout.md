@@ -11,8 +11,11 @@ Working memory lives in the repo it is about: `<repo root>/.kata/`. The repo roo
   progress.md        task state and handoff (PROGRESS-template.md); one file per
                      concurrent task: progress-<task id>.md
   run-memory.md      one entry per autonomous run (../run-autonomous-loop/run-memory-template.md)
-  rules.md           the Candidate rules table from that template: candidate, graduated,
-                     demoted, retired
+  rules.md           ledger of that template's Candidate rules table: status
+                     (candidate, proposed, graduated, demoted, retired), evidence,
+                     review date. No tool loads it: a graduated rule's text is encoded
+                     where it reloads every run (a check, AGENTS.md, a skill; see
+                     ../encode-agent-lessons/lesson-encoding-order.md) and linked here
   specs/<slug>.md    clarify-spec specs, with their sign-off
 ```
 
@@ -28,7 +31,7 @@ One coordinating note, kept as the progress file in the `.kata/` of the repo tha
 
 The team's choice; state it in the repo's `AGENTS.md` or README. Default:
 
-- **Commit** `specs/` and rules.md. They are reviewed and versioned like code, which is what a team needs before trusting them.
+- **Commit** `specs/` and rules.md. They are reviewed and versioned like code, which is what a team needs before trusting them. Specs hold the owner's exact ask and facts derived from the conversation; in a public repo, review that text before committing, or ignore `specs/` there.
 - **May ignore** progress and run logs. Keep them if reviewers audit runs from evidence links.
 
 ```gitignore

@@ -4,8 +4,8 @@ These rules apply to whatever store you already use (an Obsidian vault, files in
 
 | Store | Holds | When |
 | --- | --- | --- |
-| **Live source** | plan, price, status, assignee | Fetch before any action; never trust stale memory |
-| **Task state** | current objective, card status | Board / PROGRESS files |
+| **Live source** | plan, price, status, assignee | Fetch before any action (below) |
+| **Task state** | current objective, card status | Board / .kata/progress.md |
 | **Skill / rule** | how to do repeatable work | Shared library |
 | **Slow memory** | stable preferences, definitions | Only if wrong recall cannot change an action |
 
@@ -27,7 +27,7 @@ Every stored fact names its **source** (file and line, URL, run ID, or the perso
 
 ### Shared memory (teams)
 
-A shared memory entry or rule is promoted only after its owner reviews it, the same way code is reviewed: a PR on the committed `.kata/` files, or the store's own review step. Until then it is a candidate and no agent treats it as a rule.
+A shared memory entry or rule is promoted only after its owner approves it, as defined in the stop rule of `../create-bot-from-spec/SKILL.md` (for example, the owner's approval on a PR to the committed `.kata/` files). Until then it is a candidate and no agent treats it as a rule.
 
 ### Self-made rules
 

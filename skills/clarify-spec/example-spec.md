@@ -57,4 +57,4 @@ CI job `test` runs `npm test`; the export tests are written before the code and 
 ## Sign-off
 Fingerprint: 5e74521b2399
 Delegated shown: Q3 = invoices-YYYY-MM.csv
-Approved: "approve 5e74521b2399" (owner, this conversation)
+Approved: "approve 5e74521b2399" (owner; conversation, or link to the owner's PR or review approval)

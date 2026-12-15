@@ -124,3 +124,16 @@ test("sign-off gate: delegated choices must be shown back, and blanks block even
   assert.equal(ready(blank).ok, false);
   assert.ok(!ready(blank).problems.some((p) => /stale|no approval/.test(p)));
 });
+
+test("with --root, derived cites must stay inside the root and point at a real line", () => {
+  fails(ready(resign(swap(EXAMPLE, "[derived: README.md:9]", "[derived: README.md:99]"))), /README\.md:99 is not a line in README\.md/);
+  const outside = resign(swap(swap(EXAMPLE, "[derived: README.md:9]", "[derived: ../../README.md:1]"), "- README.md", "- README.md\n- ../../README.md"));
+  fails(ready(outside), /outside/);
+  assert.equal(checkSpec(resign(swap(EXAMPLE, "[derived: README.md:9]", "[derived: README.md:99]"))).ok, true, "no --root: cites are not checked");
+});
+
+test("a missing spec file is bad usage (exit 2) with a one-line error", () => {
+  const r = spawnSync(process.execPath, [SCRIPT, join(tmpdir(), "no-such-spec-kata.md")], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /^check-spec: cannot read /);
+});

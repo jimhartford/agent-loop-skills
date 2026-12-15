@@ -92,20 +92,31 @@ test("--check exits 1 when a write is due and writes nothing", () => {
   execFileSync("node", [SCRIPT, "--check", "--root", dir], { stdio: "pipe" });
 });
 
-test("hooks write only in a git root, stay quiet otherwise, and never fail", () => {
-  const plain = project();
+test("hooks only refresh an existing block: never create AGENTS.md or add a block, and never fail", () => {
   const run = (dir, kind, input = "{}") =>
     execFileSync("node", [SCRIPT, "--hook=" + kind], { input, env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8" });
+  const stale = "# AGENTS.md\n\n<!-- kata:ladder:begin sha256=000000000000 -->\nold\n<!-- kata:ladder:end -->\n";
+  const plain = project({ "AGENTS.md": stale });
   assert.equal(run(plain, "claude"), "");
-  assert.equal(existsSync(join(plain, "AGENTS.md")), false);
-  const repo = project();
+  assert.equal(agents(plain), stale);
+  const empty = project();
+  mkdirSync(join(empty, ".git"));
+  assert.equal(run(empty, "claude"), "");
+  assert.equal(existsSync(join(empty, "AGENTS.md")), false);
+  const noBlock = project({ "AGENTS.md": "# Mine\n" });
+  mkdirSync(join(noBlock, ".git"));
+  assert.equal(run(noBlock, "claude"), "");
+  assert.equal(agents(noBlock), "# Mine\n");
+  const repo = project({ "AGENTS.md": stale });
   mkdirSync(join(repo, ".git"));
-  assert.match(JSON.parse(run(repo, "claude")).hookSpecificOutput.additionalContext, /kata: created/);
+  assert.match(JSON.parse(run(repo, "claude")).hookSpecificOutput.additionalContext, /kata: updated/);
+  assert.ok(agents(repo).includes(block));
   assert.equal(run(repo, "claude"), "");
-  const cur = project();
+  const cur = project({ "AGENTS.md": stale });
   mkdirSync(join(cur, ".git"));
-  const out = JSON.parse(run("/nonexistent", "cursor", JSON.stringify({ workspace_roots: [cur] })));
-  assert.match(out.additional_context, /kata: created/);
+  const out = JSON.parse(run("/nonexistent", "cursor", JSON.stringify({ workspace_roots: [cur, empty] })));
+  assert.match(out.additional_context, /kata: updated/);
+  assert.equal(existsSync(join(empty, "AGENTS.md")), false);
   assert.equal(run("/nonexistent", "claude", "not json"), "");
 });
 
@@ -115,8 +126,54 @@ test("hook configs point at the shipped script", () => {
   assert.ok(claude.hooks.SessionStart[0].hooks[0].command.includes("/" + rel));
   const cursorManifest = JSON.parse(readFileSync(join(root, ".cursor-plugin/plugin.json"), "utf8"));
   const cursor = JSON.parse(readFileSync(join(root, cursorManifest.hooks), "utf8"));
-  assert.ok(cursor.hooks.sessionStart[0].command.includes("./" + rel));
+  assert.ok(cursor.hooks.sessionStart[0].command.includes("${CURSOR_PLUGIN_ROOT}/" + rel));
   assert.ok(existsSync(join(root, rel)));
+});
+
+// Run each hook command the way its tool expands it, from an unrelated working directory.
+test("hook commands run from any working directory once the tool expands the plugin root", () => {
+  const stale = "<!-- kata:ladder:begin sha256=000000000000 -->\nold\n<!-- kata:ladder:end -->\n";
+  const claudeCmd = JSON.parse(readFileSync(join(root, "hooks/hooks.json"), "utf8")).hooks.SessionStart[0].hooks[0].command;
+  const cursorCmd = JSON.parse(readFileSync(join(root, "hooks/cursor-hooks.json"), "utf8")).hooks.sessionStart[0].command;
+  const cases = [
+    ["claude", claudeCmd.replace("${CLAUDE_PLUGIN_ROOT}", root).replace("${extensionPath}", ""), (dir) => ({ CLAUDE_PROJECT_DIR: dir }), "{}"],
+    ["gemini", claudeCmd.replace("${CLAUDE_PLUGIN_ROOT}", "").replace("${extensionPath}", root), (dir) => ({ GEMINI_PROJECT_DIR: dir }), "{}"],
+    ["cursor", cursorCmd.replace("${CURSOR_PLUGIN_ROOT}", root), () => ({}), null],
+  ];
+  for (const [name, cmd, env, input] of cases) {
+    const dir = project({ "AGENTS.md": stale });
+    mkdirSync(join(dir, ".git"));
+    const elsewhere = project();
+    const r = spawnSync("sh", ["-c", cmd], {
+      cwd: elsewhere,
+      input: input ?? JSON.stringify({ workspace_roots: [dir] }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: "", GEMINI_PROJECT_DIR: "", ...env(dir) },
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, name + ": " + r.stderr);
+    assert.ok(agents(dir).includes(block), name + " did not refresh the block");
+  }
+});
+
+test("CLI uses the enclosing git repo, refuses outside one, and reports bad input in one line", () => {
+  const repo = project();
+  mkdirSync(join(repo, ".git"));
+  mkdirSync(join(repo, "sub"));
+  const cli = (cwd, ...args) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+  assert.equal(cli(join(repo, "sub")).status, 0);
+  assert.ok(existsSync(join(repo, "AGENTS.md")));
+  assert.equal(existsSync(join(repo, "sub", "AGENTS.md")), false);
+  const plain = project();
+  const outside = cli(plain);
+  assert.equal(outside.status, 1);
+  assert.match(outside.stderr, /not inside a git repository/);
+  assert.equal(existsSync(join(plain, "AGENTS.md")), false);
+  for (const args of [["--root", join(plain, "missing")], ["--root"], ["--all-roots", "--depth"]]) {
+    const r = cli(plain, ...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
+    assert.match(r.stderr, /^kata ladder: /);
+  }
 });
 
 // --all-roots: a multi-repo workspace with plain folders, an opted-out repo, and noise.

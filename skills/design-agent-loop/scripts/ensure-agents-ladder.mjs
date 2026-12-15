@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Keeps the kata engineering ladder in a project's root AGENTS.md, idempotently.
 //   node ensure-agents-ladder.mjs [--root <dir>] [--check] [--dry-run]
+//     (without --root: the git repo containing the cwd; refuses outside a git repo)
 //   node ensure-agents-ladder.mjs --all-roots [--root <dir>] [--depth <n>] [--check] [--dry-run]
 //     (every git repo under <dir> or the cwd, including <dir> itself; one line per repo)
-//   node ensure-agents-ladder.mjs --hook=claude|cursor   (session-start hooks; never fails)
+//   node ensure-agents-ladder.mjs --hook=claude|cursor   (session-start hooks; never fails;
+//     only refresh an existing block, never create AGENTS.md or add a block)
 // No AGENTS.md: create it. No block: append one. Stale block: replace only between the
 // markers. Current block, "<!-- kata:ladder:off -->", or ladder text already present
 // without markers: no write. Dependency-free; rules also in ../agents-ladder-sync.md.
@@ -61,7 +63,8 @@ const CHANGES = new Set(["create", "append", "update"]);
 
 // Resolve <root>/AGENTS.md without leaving the root through a symlink.
 function target(root) {
-  const realRoot = realpathSync(root);
+  let realRoot;
+  try { realRoot = realpathSync(root); } catch { return { error: "folder not found: " + root }; }
   const path = join(realRoot, "AGENTS.md");
   if (!existsSync(path)) {
     try {
@@ -78,12 +81,24 @@ function target(root) {
   return { path: real, existing: readFileSync(real, "utf8") };
 }
 
-export function sync(root, { write = true } = {}) {
+// refreshOnly (session hooks): write only to replace an existing stale block.
+export function sync(root, { write = true, refreshOnly = false } = {}) {
   const t = target(root);
   if (t.error) return { action: "skipped", reason: t.error };
   const p = plan(t.existing);
-  if (write && CHANGES.has(p.action)) writeFileSync(t.path, p.next);
-  return { action: p.action, path: t.path, changed: CHANGES.has(p.action) };
+  const changed = refreshOnly ? p.action === "update" : CHANGES.has(p.action);
+  if (write && changed) {
+    try { writeFileSync(t.path, p.next); } catch (e) { return { action: "skipped", reason: "cannot write " + t.path + " (" + (e.code || e.message) + ")" }; }
+  }
+  return { action: p.action, path: t.path, changed };
+}
+
+// The git repo containing dir (nearest folder with .git), or null.
+export function gitRoot(dir) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, ".git"))) return d;
+    if (dirname(d) === d) return null;
+  }
 }
 
 // Git repos under base for --all-roots: base itself if it is a repo, plus repos up to
@@ -150,7 +165,7 @@ function runHook(kind) {
     try {
       // Only project roots under git; never a home folder or scratch dir.
       if (!existsSync(join(root, ".git"))) continue;
-      const r = sync(root);
+      const r = sync(root, { refreshOnly: true });
       if (r.changed) notes.push("kata: " + MESSAGES[r.action] + " (" + r.path + "). Opt out with <!-- kata:ladder:off --> in that file.");
     } catch {}
   }
@@ -177,20 +192,45 @@ function main(argv) {
     try { runHook(hook.split("=")[1] || "claude"); } catch {}
     return 0;
   }
-  const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
-  const root = resolve(opt("--root") || process.cwd());
+  // A flag given without a value returns "".
+  const opt = (name) => {
+    const i = argv.indexOf(name);
+    if (i < 0) return undefined;
+    const v = argv[i + 1];
+    return v === undefined || v.startsWith("--") ? "" : v;
+  };
+  const rootArg = opt("--root");
+  if (rootArg === "") {
+    console.error("kata ladder: --root needs a folder");
+    return 1;
+  }
   const check = argv.includes("--check");
   const dry = check || argv.includes("--dry-run");
   if (optedOutEverywhere()) {
     console.log("kata ladder: KATA_NO_AGENTS_LADDER is set; nothing written");
     return 0;
   }
-  if (!argv.includes("--all-roots")) {
+  const allRoots = argv.includes("--all-roots");
+  let root = resolve(rootArg ?? process.cwd());
+  if (!existsSync(root)) {
+    console.error("kata ladder: folder not found: " + root);
+    return 1;
+  }
+  if (!allRoots) {
+    if (rootArg === undefined) {
+      const repo = gitRoot(root);
+      if (!repo) {
+        console.error("kata ladder: " + root + " is not inside a git repository; run it from your project or pass --root <dir>");
+        return 1;
+      }
+      root = repo;
+    }
     const r = report(root, { check, dry });
     (r.error ? console.error : console.log)(r.line);
     return r.code;
   }
-  const depth = Number(opt("--depth") ?? 2);
+  const depthArg = opt("--depth");
+  const depth = depthArg === "" ? NaN : Number(depthArg ?? 2);
   if (!Number.isInteger(depth) || depth < 0) {
     console.error("kata ladder: --depth must be a whole number");
     return 1;

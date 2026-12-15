@@ -3,7 +3,7 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./skills/design-agent-loop/scripts/ensure-agents-ladder.mjs --hook=cursor"
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/skills/design-agent-loop/scripts/ensure-agents-ladder.mjs\" --hook=cursor"
       }
     ]
   }

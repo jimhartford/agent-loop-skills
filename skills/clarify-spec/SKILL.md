@@ -25,7 +25,7 @@ Not for: work that already has a signed spec with runnable checks. Edit that spe
 
 ## Stop rule
 
-**No build, plan, or hand-off starts until `scripts/check-spec.mjs` prints READY and the owner has approved the spec's current fingerprint in this conversation.** What counts as approval is defined once, in the stop rule of `../create-bot-from-spec/SKILL.md`. Any edit after approval voids it.
+**No build, plan, or hand-off starts until `scripts/check-spec.mjs` prints READY and the owner has approved the spec's current fingerprint.** What counts as approval is defined once, in the stop rule of `../create-bot-from-spec/SKILL.md`. Any edit after approval voids it.
 
 ## Source tags
 
@@ -61,7 +61,7 @@ A value with no tag is an assumption, and the checker fails it.
 
 - `--stage questions`: tags, sources, and questions only; blanks are allowed.
 - Default (ready stage): everything above, plus the green-check format, no blanks, and a sign-off matching the current fingerprint.
-- `--root <dir>`: Sources checked must exist under this directory. A question fails as derivable when a listed file already labels its field (for example `Delimiter: ;` or `"delimiter":`).
+- `--root <dir>`: Sources checked must exist under this directory, and each `[derived: path:line]` cite must stay inside it and point at a line the file has. A question fails as derivable when a listed file already labels its field (for example `Delimiter: ;` or `"delimiter":`).
 - `--fingerprint`: prints the fingerprint, the first 12 hex characters of the sha256 of everything above Sign-off.
 
 It checks consistency, not truth. It cannot tell whether a quote was stretched, a derivation misread, or the owner really approved. The derivable test only matches labels, so it backs up step 3 rather than replacing it.
