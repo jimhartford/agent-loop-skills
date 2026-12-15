@@ -21,11 +21,21 @@ Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineerin
 
 Skills that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
-## Works alongside pstack
+## Other skill libraries (optional)
 
-This plugin targets **how agents are organized and trusted** (loops, crews, cost, gates). The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin targets **code-quality verification** (create-verification-skill, statecharts, etc.). Use both: pstack for *what green means in the repo*; kata for *harness, handoffs, and when humans step in*.
+kata is a **standalone** library: every kata skill runs on its own, with or without any other skill collection installed.
 
-Related: [mattpocock/skills](https://github.com/mattpocock/skills) for other complementary agent skills.
+The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin and [mattpocock/skills](https://github.com/mattpocock/skills) are separate, optional extras. kata does not depend on either one, and neither is needed to install or run kata.
+
+## When to use which skill
+
+- Project kickoff: `design-agent-loop` (start here when you're designing how the agent will work and check itself).
+- Staffing subagents: `staff-a-crew` (start here when one agent should split work across a crew).
+- A repeated pattern appears: `write-agent-skill` (start here when you keep doing the same workflow by hand).
+- After a model or runtime change, or a failure: `encode-agent-lessons` (start here when the agent repeats a mistake or the setup changes).
+- Before trusting it in production: `review-agent-systems` (start here when you want to know if the agent system is safe to rely on).
+
+For a worked example, see [USAGE.md](./USAGE.md).
 
 ## Install
 
