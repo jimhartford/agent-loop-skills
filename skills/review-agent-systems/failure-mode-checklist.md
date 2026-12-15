@@ -28,7 +28,7 @@
 - [ ] One job; never-line; checker doesn’t fix; **checker calibrated** (`checker-calibration.md`)
 - [ ] **Board is record**; handoff fields; chat not state
 - [ ] Checker reviews contract, diff/artifact, and check output, not the author's reasoning (`checker-calibration.md`)
-- [ ] Job + periodic summary; standing rules reload every run
+- [ ] Job + periodic summary; standing rules where the platform reloads them every run (`../encode-agent-lessons/lesson-encoding-order.md`)
 - [ ] **Untrusted external text** treated as data; ingest step has no dangerous tools (`../staff-a-crew/operating-guardrails.md`)
 - [ ] Fetch stale-sensitive facts; memory not sole source of truth; conflicting rules or memories logged with quotes for a human, not silently resolved (`../encode-agent-lessons/memory-hygiene.md`)
 - [ ] Drafts-only / stop at irreversible or outside-facing; approvals **batched** via the front door, which specialists don't bypass

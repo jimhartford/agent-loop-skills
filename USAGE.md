@@ -45,7 +45,7 @@ The phrase matches the skill's description ("retries spin, proof is weak"). Nami
 **Harness:** shell, Playwright, git, `PROGRESS.md`, turn cap of 5 enforced by the harness.
 
 **Loop feedback:** each failed attempt records EXPECTED / SAW / FENCE / DEAD ENDS.
-**Exits:** green → freeze and receipt; same failure twice or no change across an attempt → stop and hand to the owner with PROGRESS.md; turn cap hit → stop with the smallest next experiment.
+**Exits:** green → freeze and receipt; same failure twice → stop that approach, then reframe, try a new approach within budget, or escalate with PROGRESS.md; no change across an attempt (stall) → stop and escalate with PROGRESS.md (see `loop-exits.md`); turn cap hit → stop with the smallest next experiment.
 
 **Graph:** not used; one sequential fix, no clean split.
 
