@@ -13,4 +13,4 @@
 
 **Non-green exits:** route to a **named owner** (human role, ops bot, ticket) with **PROGRESS / state file attached**—not a chat-only “I stopped.”
 
-Graph note: green nodes freeze; downstream starts only on real dependencies. If a later check invalidates an input, rerun that node and only the downstream artifacts that depended on it; keep unrelated passed work frozen.
+Graph note: green nodes freeze; downstream starts only on real dependencies. If a later check invalidates an input, rerun that node and only the downstream artifacts that depended on it; keep unrelated passed work frozen. Decide the **join rule** before running: must every branch succeed, may an optional branch fail, and what happens if a worker never returns. After a local fix, re-check the **assembled** result; parts that each passed alone can still disagree where they meet.
