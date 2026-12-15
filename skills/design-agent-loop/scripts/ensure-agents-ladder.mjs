@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Keeps the kata engineering ladder in a project's root AGENTS.md, idempotently.
 //   node ensure-agents-ladder.mjs [--root <dir>] [--check] [--dry-run]
+//   node ensure-agents-ladder.mjs --all-roots [--root <dir>] [--depth <n>] [--check] [--dry-run]
+//     (every git repo under <dir> or the cwd, including <dir> itself; one line per repo)
 //   node ensure-agents-ladder.mjs --hook=claude|cursor   (session-start hooks; never fails)
 // No AGENTS.md: create it. No block: append one. Stale block: replace only between the
 // markers. Current block, "<!-- kata:ladder:off -->", or ladder text already present
 // without markers: no write. Dependency-free; rules also in ../agents-ladder-sync.md.
 
-import { readFileSync, writeFileSync, existsSync, lstatSync, realpathSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, lstatSync, realpathSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve, dirname, join, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,6 +86,44 @@ export function sync(root, { write = true } = {}) {
   return { action: p.action, path: t.path, changed: CHANGES.has(p.action) };
 }
 
+// Git repos under base for --all-roots: base itself if it is a repo, plus repos up to
+// `depth` levels below it. Skips node_modules, dot-folders, anything that resolves
+// outside base, and does not descend into a repo it found. Below a repo root, a
+// folder whose .git is a file (a submodule checkout) belongs to the outer repo.
+export function findRepos(base, { depth = 2 } = {}) {
+  const realBase = realpathSync(base);
+  const repos = [];
+  const seen = new Set();
+  const isRepo = (dir) => existsSync(join(dir, ".git"));
+  const add = (dir) => { if (!seen.has(dir)) { seen.add(dir); repos.push(dir); } };
+  if (isRepo(realBase)) add(realBase);
+  const walk = (dir, level, insideRepo) => {
+    if (level > depth) return;
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const e of entries) {
+      if (e.name.startsWith(".") || e.name === "node_modules") continue;
+      if (!e.isDirectory() && !e.isSymbolicLink()) continue;
+      let real;
+      try { real = realpathSync(join(dir, e.name)); } catch { continue; }
+      const rel = relative(realBase, real);
+      if (!rel || rel.startsWith("..") || isAbsolute(rel)) continue;
+      try { if (!statSync(real).isDirectory()) continue; } catch { continue; }
+      if (isRepo(real)) {
+        if (insideRepo && lstatSync(join(real, ".git")).isFile()) continue;
+        add(real);
+        continue;
+      }
+      walk(real, level + 1, insideRepo);
+    }
+  };
+  walk(realBase, 1, isRepo(realBase));
+  return repos;
+}
+
+const optedOutEverywhere = () => /^(1|true|off)$/i.test(process.env.KATA_NO_AGENTS_LADDER || "");
+
 const MESSAGES = {
   create: "created AGENTS.md with the kata ladder",
   append: "added the kata ladder block to AGENTS.md",
@@ -104,7 +144,7 @@ function hookRoots(kind) {
 }
 
 function runHook(kind) {
-  if (/^(1|true|off)$/i.test(process.env.KATA_NO_AGENTS_LADDER || "")) return;
+  if (optedOutEverywhere()) return;
   const notes = [];
   for (const root of hookRoots(kind)) {
     try {
@@ -122,25 +162,52 @@ function runHook(kind) {
   process.stdout.write(JSON.stringify(json) + "\n");
 }
 
+// One repo: returns { line, code } for the CLI. code 1 = --check found work, or a problem.
+function report(root, { check, dry, label = "" }) {
+  const prefix = "kata ladder: " + (label ? label + ": " : "");
+  const r = sync(root, { write: !dry });
+  if (r.action === "skipped") return { line: prefix + "skipped, " + r.reason, code: check ? 1 : 0, error: true };
+  const msg = dry && r.changed ? "dry run, would " + r.action + " the ladder block in " + r.path : MESSAGES[r.action];
+  return { line: prefix + msg, code: r.action === "malformed" || (check && r.changed) ? 1 : 0 };
+}
+
 function main(argv) {
   const hook = argv.find((a) => a.startsWith("--hook"));
   if (hook) {
     try { runHook(hook.split("=")[1] || "claude"); } catch {}
     return 0;
   }
-  const i = argv.indexOf("--root");
-  const root = resolve(i >= 0 && argv[i + 1] ? argv[i + 1] : process.cwd());
+  const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+  const root = resolve(opt("--root") || process.cwd());
   const check = argv.includes("--check");
   const dry = check || argv.includes("--dry-run");
-  const r = sync(root, { write: !dry });
-  if (r.action === "skipped") {
-    console.error("kata ladder: skipped, " + r.reason);
-    return check ? 1 : 0;
+  if (optedOutEverywhere()) {
+    console.log("kata ladder: KATA_NO_AGENTS_LADDER is set; nothing written");
+    return 0;
   }
-  const msg = dry && r.changed ? "dry run, would " + r.action + " the ladder block in " + r.path : MESSAGES[r.action];
-  console.log("kata ladder: " + msg);
-  if (r.action === "malformed") return 1;
-  return check && r.changed ? 1 : 0;
+  if (!argv.includes("--all-roots")) {
+    const r = report(root, { check, dry });
+    (r.error ? console.error : console.log)(r.line);
+    return r.code;
+  }
+  const depth = Number(opt("--depth") ?? 2);
+  if (!Number.isInteger(depth) || depth < 0) {
+    console.error("kata ladder: --depth must be a whole number");
+    return 1;
+  }
+  const repos = findRepos(root, { depth });
+  if (!repos.length) {
+    console.log("kata ladder: no git repositories under " + root + " (depth " + depth + ")");
+    return 0;
+  }
+  const base = realpathSync(root);
+  let code = 0;
+  for (const repo of repos) {
+    const r = report(repo, { check, dry, label: relative(base, repo) || "." });
+    (r.error ? console.error : console.log)(r.line);
+    code = Math.max(code, r.code);
+  }
+  return code;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,0 +1,39 @@
+# Memory layout
+
+Where working memory lives, so an agent in a multi-repo workspace never has to guess. The trust rules for what goes in it are in `../encode-agent-lessons/memory-hygiene.md`.
+
+## One `.kata/` per repo
+
+Working memory lives in the repo it is about: `<repo root>/.kata/`. The repo root is the git toplevel of the code being changed (`git rev-parse --show-toplevel`), never the workspace folder, a home folder, or a scratch directory. A multi-repo workspace has one `.kata/` per repo, not one for the workspace.
+
+```text
+<repo root>/.kata/
+  progress.md        task state and handoff (PROGRESS-template.md); one file per
+                     concurrent task: progress-<task id>.md
+  run-memory.md      one entry per autonomous run (../run-autonomous-loop/run-memory-template.md)
+  rules.md           the Candidate rules table from that template: candidate, graduated,
+                     demoted, retired
+  specs/<slug>.md    clarify-spec specs, with their sign-off
+```
+
+## Provenance on every entry
+
+Each entry records the repo and commit it came from, plus its source and last-checked date (`../encode-agent-lessons/memory-hygiene.md`), for example `repo: acme/api @ 3f2c1ab · source: src/billing.ts:42 · checked: 2026-12-15`. A fact from repo A never steers work in repo B until it is re-checked in B and recorded there with B's commit.
+
+## Work that spans repos
+
+One coordinating note, kept as the progress file in the `.kata/` of the repo that owns the outcome: the repo whose checks decide "done". If no repo clearly owns it, use the repo where the final check runs and say so in the note. The note links to each other repo's `.kata/` files and names the commit it last read; it does not copy their facts. The other repos' progress files link back to it.
+
+## Commit or ignore
+
+The team's choice; state it in the repo's `AGENTS.md` or README. Default:
+
+- **Commit** `specs/` and rules.md. They are reviewed and versioned like code, which is what a team needs before trusting them.
+- **May ignore** progress and run logs. Keep them if reviewers audit runs from evidence links.
+
+```gitignore
+.kata/progress*.md
+.kata/run-memory.md
+```
+
+Never put secrets or credentials in `.kata/`, committed or not.

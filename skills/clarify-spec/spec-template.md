@@ -1,6 +1,6 @@
 # Spec template
 
-One spec per ask, kept as a markdown file. Section names and line formats are what `scripts/check-spec.mjs` reads; `example-spec.md` is a filled, signed copy. Tags are listed in `SKILL.md` (Source tags).
+One spec per ask, kept as a markdown file in the target repo's `.kata/specs/` folder (`../design-agent-loop/memory-layout.md`). Section names and line formats are what `scripts/check-spec.mjs` reads; `example-spec.md` is a filled, signed copy. Tags are listed in `SKILL.md` (Source tags).
 
 ```markdown
 # Spec: <short title>
