@@ -16,6 +16,7 @@ export const VERSIONED_MANIFESTS = [
   "plugin.json",
   ".claude-plugin/plugin.json",
   "gemini-extension.json",
+  "package.json",
 ];
 
 const GENERATED_NOTE =

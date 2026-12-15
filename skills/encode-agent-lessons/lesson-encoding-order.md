@@ -7,4 +7,4 @@
 
 Match the fix to the failure's cause: missing knowledge becomes a scoped guide or skill; an uncaught edge case becomes a regression test; a clumsy repeated tool step becomes a dedicated command or tool. The patch fixes one run; the encoded lesson helps every run after it.
 
-Reload-every-run surfaces: rules, skills, job description—not chat alone.
+Standing rules belong where the platform **reloads every run**: rules, skills, job description—not chat or memory alone.

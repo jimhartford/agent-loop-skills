@@ -8,8 +8,6 @@ description: >-
 
 # Design agent loop
 
-Vocabulary (optional): **agent loop** ≈ seconds–minutes per turn; **work loop** ≈ minutes–hours per task; **system loop** ≈ days–weeks across releases.
-
 ## When to use
 
 - Chat-mode debugging (you paste errors back).
@@ -18,7 +16,7 @@ Vocabulary (optional): **agent loop** ≈ seconds–minutes per turn; **work loo
 
 ## Process
 
-0. **Symptom → fix** (`symptom-diagnostic.md`) when the loop “feels wrong” but levels are unclear.
+0. **Symptom → missing piece** (`symptom-diagnostic.md`) when the loop “feels wrong” but levels are unclear.
 1. **Symptom → ladder** (`engineering-ladder.md`). Fix current level before climbing.
 2. **Known-good start** — bring the app/workspace to a **working baseline** first (`verification-path-template.md`). If start fails, **that fix is the only job** this run.
 3. **Green check first** (`green-check-template.md`): fail pre-fix; fast, deterministic, out of agent write scope; watch one fail if possible. **Skip a tight loop** when the check is expensive to evaluate—run investigate/draft with human gate instead.
@@ -44,7 +42,7 @@ Vocabulary (optional): **agent loop** ≈ seconds–minutes per turn; **work loo
 | `loop-exits.md` | Stop conditions |
 | `PROGRESS-template.md` | Disk memory; idempotent reruns |
 | `autonomy-rungs.md` | Investigate → draft → approve → auto |
-| `symptom-diagnostic.md` | Symptom → missing harness file |
+| `symptom-diagnostic.md` | Symptom → missing harness piece |
 
 ## Return
 

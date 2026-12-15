@@ -1,6 +1,6 @@
 # Drift check
 
-Compares what the loop now does with the spec frozen at setup. Run on each review date, after a model or runtime change, and before graduating a rule.
+Compares what the loop now does with the spec frozen at setup. Run a quick check (scope, budget, guardrails) at the end of each run, and the full comparison on each review date, after a model or runtime change, and before graduating a rule.
 
 ## Inputs
 

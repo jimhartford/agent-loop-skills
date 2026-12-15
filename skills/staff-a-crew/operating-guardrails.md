@@ -36,11 +36,11 @@ On a routine's first scheduled run, open the saved output, not just the completi
 
 ## Event + diff
 
-Compare one field to state file; notify only on change (`no-change-precheck-template.md`).
+See `no-change-precheck-template.md` (Event + diff).
 
 ## Memory vs fetch
 
-**Memory** holds stable history and preferences. **Fetch** anything whose staleness could change an action (price, plan, status, assignee).
+Fetch anything whose staleness could change an action; memory holds history (`../encode-agent-lessons/memory-hygiene.md`).
 
 ## Shared standards
 
@@ -52,4 +52,4 @@ Never overwrite originals or inputs; write outputs beside them, so a bad run cos
 
 ## Standing rules
 
-Live in what the platform **reloads every run** (rules, skills, job description)—not chat memory alone.
+Where they belong: see `../encode-agent-lessons/lesson-encoding-order.md`.

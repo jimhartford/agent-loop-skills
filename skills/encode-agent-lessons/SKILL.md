@@ -15,7 +15,7 @@ description: >-
 
 `lesson-encoding-order.md`: setup → check → skill/rule → **memory last**. General rule, not incident story. `memory-hygiene.md`: fetch facts that could change actions; memory holds history.
 
-Standing rules belong where the platform **reloads every run**.
+Where standing rules belong: see `lesson-encoding-order.md`.
 
 ## When to use
 

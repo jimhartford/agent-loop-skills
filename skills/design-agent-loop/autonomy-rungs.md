@@ -7,7 +7,7 @@
 | **Act with approval** | Execute after per-risk yes | Sends, spend, prod |
 | **Autonomous** | Check → act within walls | Irreversible gates only |
 
-Promote after **five clean runs** at a rung (tune N for risk). **Step down** when live users/data surprise you.
+Promote after **five clean runs** at a rung (tune N for risk). Promotion to **Autonomous** also needs the owner's explicit approval. **Step down** when live users/data surprise you.
 
 Finish reversible steps in one run; **stop at the first irreversible or outside-facing step** with one clear ask (≈90% done, one decision).
 

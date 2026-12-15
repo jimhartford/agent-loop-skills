@@ -8,9 +8,9 @@ Chat scrolls; the board is the **system of record**. Five statuses only:
 ## Board rules
 
 - Nothing is **Done** until checker (or defined proof) agrees.
-- Stuck → set **Blocked**, note why, ping human/chief.
+- Stuck → set **Blocked**, note why, ping human/front door.
 - Agents move **only their** cards.
-- Handoffs use fields below—not chat transcripts.
+- Handoffs use the fields in `handoff-note-template.md`, not chat transcripts.
 
 ## Cards
 
@@ -18,13 +18,7 @@ Chat scrolls; the board is the **system of record**. Five statuses only:
 | --- | --- | --- | --- |
 | | | Todo | |
 
-### Handoff fields (per card or note)
-- **from** / **to**
-- **objective** (one sentence)
-- **artifacts** (paths, links, IDs)
-- **decisions** (already made, do not re-debate)
-- **open questions**
-- **next gate** (approval, checker, deploy)
+Handoff fields: see `handoff-note-template.md`.
 
 ## Implementations
 

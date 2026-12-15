@@ -7,7 +7,8 @@ Fill before the loop runs on its own. Tie exits to `../design-agent-loop/loop-ex
 | Situation | Decision | Limit |
 | --- | --- | --- |
 | Check fails, new hypothesis available, budget left | **Retry** with changed approach | Harness turn/budget cap |
-| Same failure twice, or stall (no change across an attempt) | **Stop** that approach; escalate with state file | No blind retry |
+| Same failure twice | **Stop** that approach; reframe, try a new approach within budget, or escalate with state (`../design-agent-loop/loop-exits.md`) | No blind retry |
+| Stall (no change across an attempt) | **Stop**; escalate with state file | No blind retry |
 | Missing permission, data, or environment | **Escalate** (blocked) | Stop loudly |
 | Budget or turn cap hit | **Stop**; summary + smallest next experiment | Harness-enforced |
 | Policy gate fired | **Stop**; report to owner | No block loop |
