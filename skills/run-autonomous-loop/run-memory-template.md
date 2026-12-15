@@ -9,7 +9,7 @@ Append one entry after each run to the loop repo's `.kata/` run memory, and keep
 - Result: green | same failure twice | stall | budget | blocked | gate block
 - What worked: <approach> (evidence: <CI URL | SHA | committed output file>)
 - What failed: <approach> (evidence: <CI URL | SHA | committed output file>)
-- Mistakes (from record): paste output of `../design-agent-loop/scripts/collect-run-record.mjs --root <repo> [--since <iso>]` (failed commands, red CI, reverts, timeouts—not from memory). On any local check failure, append `- cmd: <command> exit <code>` here (or one JSON line to `.kata/run-log.jsonl`) immediately—not after the run ends.
+- Mistakes (from record): paste output of `../design-agent-loop/scripts/collect-run-record.mjs --root <repo> [--since <iso>]` (failed commands, red CI, reverts, timeouts—not from memory). It reads failures from `.kata/run-log.jsonl`, so run local checks as `collect-run-record.mjs --exec -- <command>`.
 - Decisions: <retry/escalate/stop choices and whether they were right>
 - Trigger adjustments proposed: <none | ID + change + why>
 - Budget used: <turns / time / cost>

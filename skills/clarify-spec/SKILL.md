@@ -60,10 +60,10 @@ A value with no tag is an assumption, and the checker fails it.
 `scripts/check-spec.mjs` (paths are relative to this skill's folder) needs Node 18+ and has no dependencies. It lists each problem and exits 1, or exits 0 when the spec passes.
 
 - `--stage questions`: tags, sources, and questions only; blanks are allowed.
-- Default (ready stage): everything above, plus the green-check format, no blanks, and a sign-off matching the current fingerprint.
+- Default (ready stage): everything above, plus the green-check format, no blanks, and a sign-off matching the current fingerprint. A requirement whose check only tests that a path exists (`test -f`, `ls`) fails: it passes whether or not the behaviour works.
 - `--root <dir>`: Sources checked must exist under this directory, and each `[derived: path:line]` cite must stay inside it and point at a line the file has. A question fails as derivable when a listed file already labels its field (for example `Delimiter: ;` or `"delimiter":`).
 - With `--root` at the ready stage, it also lists check paths not found yet (a file, folder, or glob a `check:` command names). Specs are signed before the checks exist, so these don't fail READY.
-- `--run --root <dir>` (ready stage): runs every `check:` command from that directory and fails closed: a named path that matches nothing, a non-zero exit, or a timeout (`--timeout <seconds>`, default 300) fails it. `design-agent-loop` requires it to pass before green.
+- `--run --root <dir>` (ready stage): runs every `check:` command from that directory and fails closed: a named path that matches nothing, a non-zero exit, or a timeout (`--timeout <seconds>`, default 120) fails it. Failed checks are appended to `.kata/run-log.jsonl` when the root has a `.kata/`. `design-agent-loop` requires it to pass before green.
 - `--fingerprint`: prints the fingerprint, the first 12 hex characters of the sha256 of everything above Sign-off.
 
 It checks consistency, not truth. It cannot tell whether a quote was stretched, a derivation misread, or the owner really approved. The derivable test only matches labels, so it backs up step 3 rather than replacing it.

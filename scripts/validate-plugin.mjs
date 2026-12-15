@@ -154,12 +154,18 @@ checkMarketplace(".agents/plugins/marketplace.json", {
 for (const f of outOfSync()) fail(f + " is out of sync with its source (run npm run sync)");
 
 // ---------------------------------------------------------------- skills
-const BACKTICK_REF = /`([.a-z0-9][A-Za-z0-9./_-]*\.mdc?)`/g;
+const BACKTICK_REF = /`([.a-z0-9][A-Za-z0-9./_-]*\.(?:mdc?|mjs))`/g;
+// Relative markdown links: [text](path) or [text](path#anchor); URLs and pure anchors are skipped.
+const MD_LINK = /\]\((?!https?:|mailto:|#)([^)\s#]+)(?:#[^)]*)?\)/g;
 
 function checkRefs(filePath, { inSkill }) {
   const content = readFileSync(filePath, "utf8");
   const label = rel(filePath);
+  for (const [, target] of content.matchAll(MD_LINK)) {
+    if (!existsSync(join(dirname(filePath), target))) fail(label + ": broken link (" + target + ")");
+  }
   for (const [, ref] of content.matchAll(BACKTICK_REF)) {
+    if (ref.startsWith(".kata/")) continue; // a path in the user's repo, not in kata
     if (inSkill) {
       // Skills get copied on their own into ~/.agents/skills, .claude/skills, etc.
       // Only paths relative to the skill folder survive that.
@@ -167,13 +173,13 @@ function checkRefs(filePath, { inSkill }) {
         fail(label + ": `" + ref + "` is a repo path; use a path relative to the skill (`file.md` or `../<skill>/file.md`)");
         continue;
       }
-      const cross = /^\.\.\/([a-z0-9-]+)\/[^/]+$/.exec(ref);
+      const cross = /^\.\.\/([a-z0-9-]+)\/(?:[^/]+\/)?[^/]+$/.exec(ref);
       if (ref.startsWith("..") && !(cross && skillNames.includes(cross[1]))) {
         fail(label + ": `" + ref + "` must point at a sibling skill as `../<skill>/file.md`");
         continue;
       }
       if (!existsSync(join(dirname(filePath), ref))) fail(label + ": missing `" + ref + "`");
-    } else if (!existsSync(join(dirname(filePath), ref)) && !existsSync(join(root, ref))) {
+    } else if (![dirname(filePath), root, ...skillNames.map((n) => join(skillsDir, n))].some((d) => existsSync(join(d, ref)))) {
       fail(label + ": missing `" + ref + "`");
     }
   }
@@ -235,7 +241,7 @@ if (existsSync(commandsDir)) {
   }
 }
 
-checkRefs(join(root, "AGENTS.md"), { inSkill: false });
+for (const f of ["AGENTS.md", "README.md", "USAGE.md", "SOURCES.md"]) if (existsSync(join(root, f))) checkRefs(join(root, f), { inSkill: false });
 
 if (errors > 0) {
   console.error("\nValidation failed with " + errors + " error(s).");

@@ -44,8 +44,7 @@
 
 ## SDLC
 
-- [ ] Copied example fixed; verification path and an end-to-end run of the real artifact when users operate it (`design-agent-loop`)
-- [ ] Production build output grep'd for test/debug globals and hooks (e.g. `__*_TEST__`) before calling it done
+- [ ] Copied example fixed; verification path and a sustained, input-only run of the real artifact when users operate it; fresh-checker acceptance passes `check-kata-memory.mjs --acceptance` (`../design-agent-loop/acceptance-check-template.md`)
 - [ ] Diff holds only intended source: no generated, vendored, build, or secret files; `.gitignore` covers what the build and tests write
 - [ ] Before calling it done, grep the **production build output** for test or debug globals and hooks (e.g. `__*_TEST__`, `forceDeath`)
 

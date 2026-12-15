@@ -1,12 +1,12 @@
 // node --test scripts/collect-run-record.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { collectRunRecord } from "../skills/design-agent-loop/scripts/collect-run-record.mjs";
+import { collectRunRecord, execLogged, reflogAfter } from "../skills/design-agent-loop/scripts/collect-run-record.mjs";
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/collect-run-record.mjs");
 const git = (dir, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-C", dir, ...a], { encoding: "utf8" });
@@ -39,4 +39,23 @@ test("collectRunRecord lists non-zero exits from .kata/run-log.jsonl", () => {
   const lines = collectRunRecord(dir);
   assert.ok(lines.some((l) => /Local check failed.*npm test.*exit 1/.test(l)));
   assert.ok(!lines.some((l) => /lint/.test(l)));
+});
+test("--exec runs the command, logs a non-zero exit at once, and passes its exit code through", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kata-record-"));
+  assert.equal(execLogged(dir, "true"), 0);
+  assert.equal(existsSync(join(dir, ".kata/run-log.jsonl")), false, "a pass is not a mistake");
+  const r = spawnSync(process.execPath, [SCRIPT, "--root", dir, "--exec", "--", "sh", "-c", "exit 4"], { encoding: "utf8" });
+  assert.equal(r.status, 4);
+  assert.ok(collectRunRecord(dir).some((l) => /Local check failed: .sh -c exit 4. exit 4/.test(l)));
+  assert.equal(spawnSync(process.execPath, [SCRIPT, "--root", dir, "--exec"], { encoding: "utf8" }).status, 2);
+});
+
+test("--since keeps later days: run-log rows and reflog entries are compared as times, not same-day text", () => {
+  assert.equal(reflogAfter("abc HEAD@{2026-12-16 09:00:00 -0500}: reset: moving to x", "2026-12-15T12:00:00Z"), true);
+  assert.equal(reflogAfter("abc HEAD@{2026-12-14 09:00:00 -0500}: reset: moving to x", "2026-12-15T12:00:00Z"), false);
+  const dir = mkdtempSync(join(tmpdir(), "kata-record-"));
+  mkdirSync(join(dir, ".kata"));
+  writeFileSync(join(dir, ".kata/run-log.jsonl"), JSON.stringify({ ts: "2026-12-14T12:00:00Z", cmd: "old", exit: 1 }) + "\n" + JSON.stringify({ ts: "2026-12-16T12:00:00Z", cmd: "new", exit: 1 }) + "\n");
+  const lines = collectRunRecord(dir, { since: "2026-12-15T00:00:00Z" });
+  assert.ok(lines.some((l) => /new/.test(l)) && !lines.some((l) => /.old./.test(l)));
 });

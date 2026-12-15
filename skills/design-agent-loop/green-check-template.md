@@ -12,9 +12,7 @@ Prefer checks that **run commands** (exit code, diff, fixture) over the **model 
 
 Watch for **verifier theater**: checks that pass without exercising intent (always-green script, unrelated test, lint-only on behaviour changes).
 
-**User-facing work:** end-to-end play-through drives the real artifact through **user input only**, observes **visible** results (DOM/canvas/UI), fails on **uncaught page errors** (e.g. `pageerror`) **and** console errors, and asserts **visible change** after input—test hooks that set state do not count (`verification-path-template.md`). Green must also **run in CI on the PR**, not only locally; the loop is not green until that CI run passes and the run is **linked** in evidence.
-
-**Kata memory gate:** green includes `../clarify-spec/scripts/check-spec.mjs --run` (when a signed spec exists) and `scripts/check-kata-memory.mjs --root <repo>` both exiting 0. A failing gate is not a false positive—fix `.kata/` memory or stop (`loop-exits.md`).
+**What green requires** for a kata run (spec checks, memory gate, CI on the PR, acceptance for user-facing work) is defined once in `loop-exits.md`; the user-facing play-through is in `verification-path-template.md`.
 
 ```markdown
 ## Task
