@@ -1,7 +1,7 @@
 # Loop exit policy
 
 | Exit | Condition | Action |
-| --- | --- | --- |
+| --- | --- | --- | --- |
 | **Green** | Check passes with ranked evidence | Freeze; hand off; receipt |
 | **Same failure twice** | Identical SAW after different hypotheses | Stop that approach → reframe, new approach, or escalate; update DEAD ENDS |
 | **Stall** | Result/output **unchanged** across an attempt (no learning signal) | Stop; escalate with state file |
@@ -9,11 +9,13 @@
 | **Blocked** | Missing permission/data/env | Stop loudly |
 | **Gate block** | Policy gate fired once on otherwise-valid work | **Stop**—do not spin in a block loop; report remainder + config to **owner**; fix gate (often after log-only tuning) |
 
-**Every exit, green or not:** record the result in .kata/progress.md, failed checks and retries included, and append the run's entry to .kata/run-memory.md (`memory-layout.md`); log local check failures when they happen (command + exit code). Then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports—do not dismiss a failing gate as a false positive; fix memory or stop.
+**Every exit, green or not:** record the result in `.kata/progress.md`, failed checks and retries included, and append the run's entry to `.kata/run-memory.md` with the Mistakes list from `scripts/collect-run-record.mjs` (`memory-layout.md`). Then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports; a failing gate is not a false positive—fix memory or stop.
 
-**Green** for a kata run means every gate exits 0: `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` when a signed spec exists, and `scripts/check-kata-memory.mjs --root <repo>` always.
+**Green** for a kata run means every gate exits 0 on the final commit:
 
-**User-facing green** is not complete until the builder's loop finishes the fresh-context acceptance check (`acceptance-check-template.md`): zero open escaped defects after a checker that was not the author's context; repeat checker rounds until then—do not wait on an outside human unless a normal loop exit fires.
+- `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` when a signed spec exists.
+- `scripts/check-kata-memory.mjs --root <repo>` always. For **user-facing work** add `--acceptance`: the newest `.kata/acceptance/round-<n>.md` from a fresh-context checker (`acceptance-check-template.md`) must report zero defects on the current commit and spec. Start new checker rounds until it does; don't wait on an outside human unless another exit fires.
+- User-facing work: the same checks green **in CI on the PR**, with the run linked.
 
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 

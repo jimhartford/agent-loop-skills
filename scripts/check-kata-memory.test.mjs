@@ -7,7 +7,8 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkMemory, evidenceProblems } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+import { checkMemory, evidenceProblems, specFingerprint } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+import { fingerprint as specFp } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/check-kata-memory.mjs");
 const git = (dir, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-C", dir, ...a], { encoding: "utf8" });
@@ -101,4 +102,51 @@ test("citing gitignored progress as evidence fails when the file is ignored or u
   git(dir, "commit", "-qm", "ignore progress");
   put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n- Evidence: see .kata/progress.md for proof\n");
   fails(checkMemory(dir), /gitignored or uncommitted/);
+});
+
+test("cited evidence must resolve: a real commit or an existing, unignored output file", () => {
+  const { dir, sha } = repo();
+  put(dir, ".gitignore", "tmp/\n");
+  put(dir, "gates/test.out", "ok\n");
+  put(dir, "tmp/test.out", "ok\n");
+  const prog = (line) => {
+    put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n" + line + "\n");
+    return checkMemory(dir);
+  };
+  assert.deepEqual(prog("- tests: pass @ " + sha).problems, []);
+  assert.deepEqual(prog("- tests: pass (gates/test.out)").problems, []);
+  fails(prog("- tests: pass @ 1234567"), /does not resolve/);
+  fails(prog("- tests: pass (gates/missing.out)"), /does not resolve/);
+  fails(prog("- tests: pass (tmp/test.out)"), /does not resolve/);
+});
+
+const report = (sha, spec, fp, { defects = [], verdict = "- [x] No open escaped defects → run may complete\n- [ ] Open escaped defects → not done" } = {}) =>
+  "# Acceptance round\n" + stamp(sha) + "\n\n## Artifact\n" + sha + "\n\n## Spec\n" + spec + " fingerprint " + fp + "\n\n## Escaped defects\n" +
+  "| What failed | Spec | Check | Evidence |\n| --- | --- | --- | --- |\n" + defects.map((d) => "| " + d + " | unspecified | e2e | shot.png |\n").join("") +
+  "\n## Verdict\n" + verdict + "\n";
+
+test("acceptance: --acceptance needs a report; the newest round must be clean, current, and on the signed spec", () => {
+  const { dir, sha } = repo();
+  const specText = "# Spec\n" + stamp(sha) + "\nbody\n\n## Sign-off\nFingerprint: x\n";
+  commit(dir, ".kata/specs/app.md", specText);
+  const fp = specFingerprint(specText);
+  assert.equal(fp, specFp(specText), "same fingerprint as check-spec");
+  fails(checkMemory(dir, { acceptance: true }), /no \.kata\/acceptance\/round-<n>\.md/);
+  assert.deepEqual(checkMemory(dir).problems, [], "without the flag a missing report is fine");
+
+  put(dir, ".kata/acceptance/round-1.md", report(sha, ".kata/specs/app.md", fp, { defects: ["hero stuck in wall"] }));
+  fails(checkMemory(dir), /round-1\.md: 1 escaped defect\(s\) open/);
+  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp));
+  assert.deepEqual(checkMemory(dir, { acceptance: true }).problems, [], "only the newest round decides");
+
+  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", "000000000000"));
+  fails(checkMemory(dir), /fingerprint 000000000000 is not the current/);
+  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp, { verdict: "- [ ] No open escaped defects\n- [x] Open escaped defects" }));
+  fails(checkMemory(dir), /Verdict does not check/);
+
+  put(dir, ".kata/acceptance/round-2.md", report(sha, ".kata/specs/app.md", fp));
+  commit(dir, "src/app.js", "fix after the checker ran");
+  fails(checkMemory(dir), /round-2\.md: stale; 1 code commit\(s\).*new fresh checker/);
+  const r = spawnSync(process.execPath, [SCRIPT, "--root", dir, "--acceptance"], { encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout);
 });

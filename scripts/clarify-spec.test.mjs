@@ -7,7 +7,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkSpec, fingerprint, missingPaths, runChecks, invokesCheckSpec, DEFAULT_CHECK_TIMEOUT_MS } from "../skills/clarify-spec/scripts/check-spec.mjs";
+import { checkSpec, fingerprint, missingPaths, runChecks, invokesCheckSpec, existenceOnly, logFailures, DEFAULT_CHECK_TIMEOUT_MS } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(root, "skills/clarify-spec/scripts/check-spec.mjs");
@@ -234,4 +234,29 @@ test("per-check timeout: each check gets its own limit; overrun fails that check
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /timed out/);
   assert.equal(DEFAULT_CHECK_TIMEOUT_MS, 120_000);
+});
+
+test("existence-only: a requirement whose check only tests that a path exists fails; behaviour plus a path test passes", () => {
+  const hdr = '  check: `npm test -- invoices-export.test.ts -t "header row"`';
+  fails(ready(resign(swap(EXAMPLE, hdr, "  check: `test -f README.md`"))), /Requirement "The header row.*only tests that a path exists/);
+  fails(ready(resign(swap(EXAMPLE, hdr, "  check: `test -d src && [ -f README.md ]`"))), /only tests that a path exists/);
+  assert.equal(existenceOnly("npm run build && test -f dist/index.html"), false);
+  assert.equal(existenceOnly("ls dist"), true);
+  const keep = "  check: `npm test -- invoices-list.test.ts`\n";
+  assert.deepEqual(ready(resign(swap(EXAMPLE, keep, "  check: `test ! -f vendor.lock`\n"))).problems, []);
+});
+
+test("--run logs each failed check to .kata/run-log.jsonl so the run record sees it", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kata-run-"));
+  mkdirSync(join(dir, ".kata"));
+  const ran = runChecks([{ label: "a", cmd: "exit 3" }, { label: "b", cmd: "true" }], dir);
+  assert.equal(logFailures(dir, ran), 1);
+  const rows = readFileSync(join(dir, ".kata/run-log.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(rows.map((r) => [r.cmd, r.exit, r.source]), [["exit 3", 3, "check-spec"]]);
+  assert.equal(logFailures(mkdtempSync(join(tmpdir(), "kata-run-")), ran), 0, "no .kata/ means nothing is written");
+});
+
+test("the documented default timeout matches the script", () => {
+  const doc = readFileSync(join(root, "skills/clarify-spec/SKILL.md"), "utf8");
+  assert.match(doc, new RegExp("default " + DEFAULT_CHECK_TIMEOUT_MS / 1000 + "\\b"));
 });

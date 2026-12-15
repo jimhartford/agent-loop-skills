@@ -16,17 +16,17 @@ Must **fail loudly** if broken—if it fails, fixing that is the run's only job.
 `...` (exit 0 = proceed; non-zero = stop and report)
 
 ## Core play-through (required for user-facing work)
-Drive the **real built artifact** only through **user input** (keys, taps, clicks)—not by setting state in code or calling test hooks (`forceDeath`, `addScore`, `__*_TEST__`, etc.); those do not count toward green.
-Observe through what the user sees (DOM, canvas pixels, visible UI state).
-The harness must **fail on uncaught page errors** (e.g. Playwright `pageerror`) as well as console errors.
-After input, **assert something visible changes** (position, score, screen)—not only that the process stayed up.
+Drive the **real built artifact** only through **user input** (keys, taps, clicks)—not by setting state in code or calling test hooks (`forceDeath`, `addScore`, `__*_TEST__`, etc.); those do not count toward green. Observe through what the user sees (DOM, canvas pixels, visible UI state). The harness must:
+- **fail on uncaught page errors** (e.g. Playwright `pageerror`) and console errors;
+- **assert visible change** after input (position, score, screen), not only that the process stayed up;
+- **sustain play:** keep driving input through the core loop (one full round, level, or task, or at least 30 s), asserting progress at intervals; a check that stops after the first move proves only the first move;
+- **match rendered to logical state** where both exist: what is drawn (walls, items, positions) agrees with what the code acts on;
+- give each done criterion a user can see at least one input-driven assertion.
 
 ## Steps (prefer CLI)
 1. Start: `...`
 2. Exercise: `...`
 3. Capture: `...` → saves to `<path>`
-
-**User-facing work — core play-through:** drive the **real built artifact** only through **user input** (keys, taps, clicks); observe through what the user sees (DOM/canvas pixels or visible state). Fail on **uncaught page errors** (e.g. Playwright `pageerror`) as well as console errors. Assert something **visible changes** after the input. Test hooks that set state directly do **not** count toward green.
 
 ## Green evidence
 - <artifact paths and what to look for>

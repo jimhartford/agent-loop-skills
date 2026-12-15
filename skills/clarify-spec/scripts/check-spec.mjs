@@ -4,7 +4,7 @@
 //   node check-spec.mjs --run --root <dir> [--timeout <seconds>] <spec>
 //   node check-spec.mjs --fingerprint <spec>
 // Exit 0 when the spec passes the stage, 1 when it does not, 2 on bad usage.
-import { readFileSync, existsSync, statSync, realpathSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, statSync, realpathSync, readdirSync, appendFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join, resolve, relative, isAbsolute } from "node:path";
@@ -124,17 +124,32 @@ export function invokesCheckSpec(cmd) {
   return /\bcheck-spec(?:\.mjs)?\b/.test(cmd);
 }
 
+// A check made only of path-existence tests (test -f, [ -d x ], ls) passes whether or not the behaviour works.
+export function existenceOnly(cmd) {
+  const parts = cmd.split(/&&|\|\||;/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => /^(?:test|\[)\s+(?:!\s+)?-[a-zA-Z]\s+\S+(?:\s+\])?$/.test(p) || /^ls(?:\s|$)/.test(p));
+}
+
+// Appends each failed check to <root>/.kata/run-log.jsonl (when .kata/ exists) so collect-run-record sees it.
+export function logFailures(root, ran, now = new Date()) {
+  const dir = join(root, ".kata");
+  if (!existsSync(dir)) return 0;
+  const failed = ran.filter((c) => !c.ok);
+  for (const c of failed) appendFileSync(join(dir, "run-log.jsonl"), JSON.stringify({ ts: now.toISOString(), cmd: c.cmd, exit: c.exit ?? "fail", source: "check-spec" }) + "\n");
+  return failed.length;
+}
+
 // Runs each check from root, fail closed: a missing path, non-zero exit, signal, or timeout fails it.
 export function runChecks(checks, root, { timeoutMs = DEFAULT_CHECK_TIMEOUT_MS } = {}) {
   return checks.map((c) => {
-    if (invokesCheckSpec(c.cmd)) return { ...c, ok: false, result: "not run: check must not invoke check-spec (self-call hangs)" };
+    if (invokesCheckSpec(c.cmd)) return { ...c, ok: false, exit: "not run", result: "not run: check must not invoke check-spec (self-call hangs)" };
     const missing = missingPaths(c.cmd, root);
-    if (missing.length) return { ...c, ok: false, result: "not run: " + missing.join(", ") + " not found under " + root };
+    if (missing.length) return { ...c, ok: false, exit: "not run", result: "not run: " + missing.join(", ") + " not found under " + root };
     const perMs = c.timeoutMs ?? timeoutMs;
     const r = spawnSync(c.cmd, { cwd: root, shell: true, encoding: "utf8", timeout: perMs, maxBuffer: 64 * 1024 * 1024 });
     const tail = ((r.stdout ?? "") + (r.stderr ?? "")).trim().split("\n").slice(-3).join(" | ");
-    if (r.error) return { ...c, ok: false, result: (r.error.code === "ETIMEDOUT" ? "timed out" : r.error.message) + (tail ? " — " + tail : "") };
-    if (r.status !== 0) return { ...c, ok: false, result: (r.signal ? "killed by " + r.signal : "exit " + r.status) + (r.status === 127 ? " (command not found)" : "") + (tail ? " — " + tail : "") };
+    if (r.error) return { ...c, ok: false, exit: r.error.code === "ETIMEDOUT" ? "timeout" : "error", result: (r.error.code === "ETIMEDOUT" ? "timed out" : r.error.message) + (tail ? " — " + tail : "") };
+    if (r.status !== 0) return { ...c, ok: false, exit: r.status ?? r.signal, result: (r.signal ? "killed by " + r.signal : "exit " + r.status) + (r.status === 127 ? " (command not found)" : "") + (tail ? " — " + tail : "") };
     return { ...c, ok: true, result: "exit 0" };
   });
 }
@@ -255,7 +270,7 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
     for (const b of blanks) problems.push(b + ": still blank; blocks sign-off");
 
     const ac = split(need("acceptance criteria"), /^### (.+?)\s*$/);
-    const runnable = (label, it) => {
+    const runnable = (label, it, behaviour) => {
       const c = it.extra.map((l) => /^(check|procedure):\s*(.*)$/i.exec(l)).find(Boolean);
       if (!c || !c[2].trim()) problems.push(label + ": no check: or procedure: line");
       else if (c[1].toLowerCase() === "check" && !/`[^`]+`/.test(c[2])) problems.push(label + ": check: needs a command in backticks");
@@ -263,6 +278,7 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
       else if (c[1].toLowerCase() === "check") {
         const cmd = /`([^`]+)`/.exec(c[2])[1];
         if (invokesCheckSpec(cmd)) problems.push(label + ": check must not invoke check-spec (self-call hangs)");
+        if (behaviour && existenceOnly(cmd)) problems.push(label + ": check only tests that a path exists, so it passes whether or not the behaviour works; run the behaviour");
         const tm = it.extra.map((l) => /^timeout:\s*(\d+)\s*s?$/i.exec(l.trim())).find(Boolean);
         const timeoutMs = tm ? Number(tm[1]) * 1000 : undefined;
         checks.push({ label, cmd, missing: root ? missingPaths(cmd, root) : [], timeoutMs });
@@ -278,7 +294,7 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
     for (const r of reqs) {
       const label = 'Requirement "' + short(untag(r.text)) + '"';
       checkTags(label, r.text, untag(r.text));
-      runnable(label, r);
+      runnable(label, r, true);
     }
     const keep = list("must not change", "Must not change");
     if (ac["must not change"] && !keep.length) problems.push("Acceptance criteria: Must not change is empty; list behaviour that must stay the same");
@@ -350,6 +366,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(r.ok ? 0 : 1);
   }
   const ran = runChecks(r.checks, root, { timeoutMs: timeout * 1000 });
+  logFailures(root, ran);
   for (const c of ran) console.log((c.ok ? "PASS " : "FAIL ") + c.label + ": `" + c.cmd + "` " + c.result);
   const failed = ran.filter((c) => !c.ok).length;
   if (!ran.length) console.log("CHECKS FAILED: the spec has no check: commands to run");

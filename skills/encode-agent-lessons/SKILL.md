@@ -15,8 +15,6 @@ description: >-
 
 `lesson-encoding-order.md`: setup → check → skill/rule → **memory last**. General rule, not incident story. `memory-hygiene.md`: fetch facts that could change actions; memory holds history, each entry with source and last-checked date.
 
-Where standing rules belong: see `lesson-encoding-order.md`.
-
 ## When to use
 
 Repeated chat corrections (the **second** time the same correction is needed, encode it—don't wait for a third); viral suppressions; contradictory rules or memories (log both sides with quotes and assumptions; don't merge or delete; `memory-hygiene.md`). An **escaped defect** from the independent acceptance check (`../design-agent-loop/acceptance-check-template.md`) is a lesson candidate.

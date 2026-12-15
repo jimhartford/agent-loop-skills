@@ -33,7 +33,7 @@ const MDC_FRONTMATTER = [
 
 // Rule-only line: not copied into AGENTS.md or the ladder block, which would be circular.
 const MDC_SETUP_LINE =
-  "**Project setup:** if the project's root `AGENTS.md` is missing or has no current `kata:ladder` block, run `/sync-ladder` (or the `design-agent-loop` skill's `scripts/ensure-agents-ladder.mjs`) first; skip it when the file contains `<!-- kata:ladder:off -->`.";
+  "**Project setup:** if the project's root `AGENTS.md` has a stale `kata:ladder` block, refresh it with `/sync-ladder` (or the `design-agent-loop` skill's `scripts/ensure-agents-ladder.mjs`); if it has no block or no file, ask the owner before adding one. Skip both when the file contains `<!-- kata:ladder:off -->`.";
 
 const AGENTS_INTRO = [
   "# kata",

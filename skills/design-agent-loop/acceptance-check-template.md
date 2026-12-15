@@ -4,11 +4,11 @@ After green, the **builder's loop** runs its own checker. Independence means a *
 
 **Stop at the first blocker:** if a defect stops normal play or use (crash, stuck state, input that does nothing), the checker reports that round at once with what it has—don't keep probing a broken build; the next fresh checker continues after the fix.
 
-The checker writes the escaped-defects table below (spec-backed and unspecified). The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
+The checker saves each round as `.kata/acceptance/round-<n>.md` (the template below), stamped with the commit it played (`memory-layout.md`), and fills the escaped-defects table (spec-backed and unspecified). The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
 
 ```markdown
 ## Artifact
-<version / CI build / commit SHA>
+repo: <owner/name> @ <commit played> · source: fresh checker <session or job id> · checked: <YYYY-MM-DD>
 
 ## Spec
 <path to signed spec; fingerprint quoted>
@@ -27,4 +27,4 @@ The checker writes the escaped-defects table below (spec-backed and unspecified)
 - [ ] Open escaped defects → not done; log each row above
 ```
 
-Run is **not done** while any escaped defect row is open. Feed closed defects into `../encode-agent-lessons/SKILL.md`.
+`scripts/check-kata-memory.mjs --root <repo> --acceptance` reads the newest round and fails on any defect row, an unchecked verdict, a spec fingerprint that is not current, or code committed after the played commit. The builder never edits a round; fixes get a new round. Feed fixed defects into `../encode-agent-lessons/SKILL.md`.
