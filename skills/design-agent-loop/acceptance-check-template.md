@@ -2,6 +2,8 @@
 
 After green, the **builder's loop** runs its own checker. Independence means a **fresh context, not a different system**: a new subagent or session, or a separate CI job, that gets only the **signed spec** and the **built artifact**—no source, no builder tests, no builder transcript—and plays the spec's done criteria through **real user input** (black-box). Each round also adds a short, timeboxed exploratory pass beyond those criteria (crashes, stuck states, glitches, dead input, edge inputs, other viewport sizes); log anything a user would call broken in the same table with **unspecified** in the Spec column—fix in the same loop, or flag the owner if the fix would change scope, cost, or legal exposure.
 
+**Stop at the first blocker:** if a defect stops normal play or use (crash, stuck state, input that does nothing), the checker reports that round at once with what it has—don't keep probing a broken build; the next fresh checker continues after the fix.
+
 The checker writes the escaped-defects table below (spec-backed and unspecified). The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
 
 ```markdown
