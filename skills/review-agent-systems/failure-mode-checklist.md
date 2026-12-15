@@ -14,6 +14,7 @@
 - [ ] Green check pre-fix; **fast, deterministic, no human required**
 - [ ] No self-report as sole proof
 - [ ] Verdicts tied to the artifact version checked and its input versions; a stale pass doesn't approve a newer draft (`../design-agent-loop/green-check-template.md`)
+- [ ] Gates before an action fail closed: error, timeout, unknown, or no data counts as failed; a hard gate isn't outvoted by other scores; time-sensitive checks re-run on the final state right before the action (`../design-agent-loop/loop-exits.md`)
 - [ ] EXPECTED / SAW / FENCE / DEAD ENDS
 - [ ] Same failure twice → **new approach, reframe, or escalate** (not blind retry)
 
