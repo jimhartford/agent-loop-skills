@@ -32,7 +32,9 @@ One coordinating note, kept as the progress file in the `.kata/` of the repo tha
 The team's choice; state it in the repo's `AGENTS.md` or README. Default:
 
 - **Commit** `specs/` and rules.md. They are reviewed and versioned like code, which is what a team needs before trusting them. Specs hold the owner's exact ask and facts derived from the conversation; in a public repo, review that text before committing, or ignore `specs/` there.
-- **May ignore** progress and run logs. Keep them if reviewers audit runs from evidence links.
+- **May ignore** progress and run logs. Keep them if reviewers audit runs from evidence links. Do not cite an ignored or uncommitted progress/run file as proof; link CI URLs, SHAs, or committed command-output files instead.
+
+Every pass or fail claim in progress or run memory must name evidence: a CI run URL, a commit SHA, or a path to committed command output—not bare pass, ok, or green (`scripts/check-kata-memory.mjs` flags missing links).
 
 ```gitignore
 .kata/progress*.md

@@ -7,7 +7,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkMemory } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+import { checkMemory, evidenceProblems } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/check-kata-memory.mjs");
 const git = (dir, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-C", dir, ...a], { encoding: "utf8" });
@@ -72,4 +72,21 @@ test("no .kata folder fails closed; outside git only the stamp shape is checked"
   const dir = mkdtempSync(join(tmpdir(), "kata-mem-"));
   put(dir, ".kata/progress.md", stamp("abc1234") + "\n");
   assert.deepEqual(checkMemory(dir).problems, []);
+});
+
+test("a bare pass/ok/green claim without evidence link, SHA, or output file fails", () => {
+  const { dir, sha } = repo();
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n- Last check: pass\n");
+  fails(checkMemory(dir), /status claims pass\/ok\/green without evidence/);
+  assert.deepEqual(evidenceProblems("t", "- Result: green (evidence: https://ci/run/1)"), []);
+  assert.ok(evidenceProblems("t", "- Last check: ok").length);
+});
+
+test("citing gitignored progress as evidence fails when the file is ignored or uncommitted", () => {
+  const { dir, sha } = repo();
+  put(dir, ".gitignore", ".kata/progress.md\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "ignore progress");
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n- Evidence: see .kata/progress.md for proof\n");
+  fails(checkMemory(dir), /gitignored or uncommitted/);
 });

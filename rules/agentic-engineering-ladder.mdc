@@ -26,7 +26,7 @@ You are not the agent; you are (or replace) parts of the system around it. Climb
 
 **Design from the middle:** before expanding tools or headcount, write the Level 3 green check. If you cannot define falsifiable green, no layer will save the task.
 
-**Evidence ranking (strong → weak):** deterministic automation → observable artifacts (traces, screenshots, logs) → independent second opinion → model self-report. A loop is only as strong as the weakest proof it accepts. A check or review counts only when its output or a link to it is recorded; a claimed pass without either is self-report.
+**Evidence ranking (strong → weak):** deterministic automation → observable artifacts (traces, screenshots, logs) → independent second opinion → model self-report. A loop is only as strong as the weakest proof it accepts. A check or review counts only when its output or a link to it is recorded; a claimed pass without either is self-report. Every pass or fail claim in a run log must cite evidence: a **CI run URL**, a **commit SHA**, or a **committed command-output file** path—not bare pass/ok/green.
 
 **Human placement:** spend attention where undo is expensive or impossible; automate or gate everything else.
 

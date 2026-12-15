@@ -26,6 +26,8 @@ After input, **assert something visible changes** (position, score, screen)—no
 2. Exercise: `...`
 3. Capture: `...` → saves to `<path>`
 
+**User-facing work — core play-through:** drive the **real built artifact** only through **user input** (keys, taps, clicks); observe through what the user sees (DOM/canvas pixels or visible state). Fail on **uncaught page errors** (e.g. Playwright `pageerror`) as well as console errors. Assert something **visible changes** after the input. Test hooks that set state directly do **not** count toward green.
+
 ## Green evidence
 - <artifact paths and what to look for>
 

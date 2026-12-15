@@ -212,10 +212,24 @@ test("check-spec self-call: a check that invokes check-spec fails at READY and u
 });
 
 test("per-check timeout: each check gets its own limit; overrun fails that check only", () => {
-  const dir = runRoot({ "slow.mjs": "setTimeout(() => {}, 60000)" });
-  const slow = resign(allChecks(EXAMPLE, "node slow.mjs"));
+  const dir = runRoot({
+    "slow.mjs": "setTimeout(() => {}, 60000)",
+    "fast.mjs": "process.exit(0)",
+  });
+  const ran = runChecks(
+    [
+      { label: "slow", cmd: "node slow.mjs" },
+      { label: "fast", cmd: "node fast.mjs" },
+    ],
+    dir,
+    { timeoutMs: 200 },
+  );
+  assert.equal(ran[0].ok, false);
+  assert.match(ran[0].result, /timed out/);
+  assert.equal(ran[1].ok, true);
+  const slowOnly = runRoot({ "slow.mjs": "setTimeout(() => {}, 60000)" });
   const t0 = Date.now();
-  const r = cli(slow, "--run", "--root", dir, "--timeout", "1");
+  const r = cli(resign(allChecks(EXAMPLE, "node slow.mjs")), "--run", "--root", slowOnly, "--timeout", "1");
   assert.ok(Date.now() - t0 < 15000, "should not wait for all checks serially at one global cap");
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /timed out/);
