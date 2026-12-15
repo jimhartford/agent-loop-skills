@@ -12,3 +12,8 @@ Platform-neutral. Hooks / session-start injections are one way to load context (
 | Half-built work at run end | **One unit per run** with its own proof (`skills/staff-a-crew/run-batch-limits.md`) |
 | Checker approves everything | **Calibrated checker** with mediocre vs good examples (`review-agent-systems/checker-calibration.md`) |
 | Gate blocks good work | **Log-only** gate rollout first; tune config from logs (`autonomy-rungs.md`) |
+| Front door does specialist work itself | Front-door **anti-job** ("never do specialist work"); route the task back (`skills/staff-a-crew/crew-sheet-template.md`) |
+| Two agents answer the same request | **One owner per job/stage**; everyone else stays silent |
+| Specialists message the human directly | **One front door**; specialists report to it and post on the board |
+| Approval requests arrive piecemeal all day | Front door **batches approvals** into one list (`skills/staff-a-crew/operating-guardrails.md`) |
+| Crew keeps growing | **Smallest crew** rule; retire idle seats nobody would miss at periodic review |

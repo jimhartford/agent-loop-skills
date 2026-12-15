@@ -13,12 +13,12 @@ Platform limits vary; treat vendor docs as truth. Generic patterns below.
 ## Principles
 
 - **Smallest crew that covers the work** — new task → skill; new domain with own memory/schedule/credentials/channel → agent.
-- **One job per agent** — verifiable result, never-line, periodic **summary** (done/waiting); the summary is your review.
+- **One job per agent** — verifiable result, never-line (an **anti-job**: actions it can reach but must never take), periodic **summary** (done/waiting); the summary is your review.
 - **Board is the record; chat is conversation** — five statuses (`work-board-template.md`); agents move own cards.
-- **Front door routes, never builds** — checker in isolated context, never fixes.
+- **Front door routes, never builds** — specialists report to it and post on the board, not to you directly; checker in isolated context, never fixes.
 - **Tripwires over clocks** — event + diff before full runs (`no-change-precheck-template.md`).
 - **Skill → reliable run → schedule** — no cron on an unwritten method.
-- **Proceed on reversible work; stop at irreversible or outside-facing** steps (drafts-only send).
+- **Proceed on reversible work; stop at irreversible or outside-facing** steps (drafts-only send); the front door **batches** pending approvals into one list, not pings all day.
 
 ## Cost (wake-ups × re-read size)
 
@@ -43,7 +43,7 @@ Memory bleeds across roles; you re-read everything; bills grow faster than outco
 2. First message: job, sources, approvals, never-line; agent **restates rules**.
 3. Dry run → `write-agent-skill` → `work-board-template.md` + `handoff-note-template.md`.
 4. Checker via `review-agent-systems/checker-calibration.md`; guardrails in `operating-guardrails.md`.
-5. Weekly: one change (routine, trigger, skill patch).
+5. Weekly: one change (routine, trigger, skill patch); retire seats idle since the last review that nobody would miss.
 
 ## Helpers
 
