@@ -21,6 +21,10 @@ What mistake it prevents.
 - [ ] Remove (no effect)
 - [ ] Promote to CI / code (effect only when enforced mechanically)
 
+## Comparing harness variants
+
+To judge a harness change rather than one rule, hold the model, the tasks, and the attempt count fixed and change **one part per variant**, starting from the current setup as baseline. Use real tasks from recent work, each with a check that passes or fails without a human; repeat attempts because runs vary. Compare pass rate first, then cost, and keep the winner.
+
 ## After model upgrades
 Re-run the same ablation when the **model or agent runtime changes**—old “helpful” rules may be noise or harmful on the new stack.
 
