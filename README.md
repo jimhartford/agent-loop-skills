@@ -1,4 +1,4 @@
-# cado
+# kata
 
 **Cursor plugin** for **agent-system design**: harnesses, loops, graphs, crews, gates, and cost control—for engineers using Cursor agents.
 
@@ -20,7 +20,7 @@ Also: rule `agentic-engineering-ladder`, command `/review-loop` (→ `review-age
 
 ## Works alongside pstack
 
-This plugin targets **how agents are organized and trusted** (loops, crews, cost, gates). The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin targets **code-quality verification** (create-verification-skill, statecharts, etc.). Use both: pstack for *what green means in the repo*; cado for *harness, handoffs, and when humans step in*.
+This plugin targets **how agents are organized and trusted** (loops, crews, cost, gates). The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin targets **code-quality verification** (create-verification-skill, statecharts, etc.). Use both: pstack for *what green means in the repo*; kata for *harness, handoffs, and when humans step in*.
 
 Related: [mattpocock/skills](https://github.com/mattpocock/skills) for other complementary agent skills.
 
