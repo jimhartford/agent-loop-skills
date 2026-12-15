@@ -1,7 +1,7 @@
 {
   "name": "kata",
-  "version": "1.9.4",
-  "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews.",
+  "version": "1.9.5",
+  "description": "A harness that makes agentic development more trustworthy, for individuals and teams: failable checks, verification paths, fail-closed gates, safe autonomy, and signed specs.",
   "author": {
     "name": "jimhartford"
   },
