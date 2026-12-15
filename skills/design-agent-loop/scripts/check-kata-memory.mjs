@@ -12,17 +12,30 @@ import { fileURLToPath } from "node:url";
 
 export const STAMP = /repo:\s*([\w.-]+\/[\w.-]+)\s*@\s*([0-9a-f]{7,40})\b\s*·\s*source:\s*(\S.*?)\s*·\s*checked:\s*(\d{4}-\d{2}-\d{2})\b/;
 
-const STATUS_CLAIM = /\b(?:pass|ok|green)\b/i;
+const RESULT_CLAIM =
+  /(?:^|\s)PASS\b|✅|(?:^[-*]\s+[^:]+:\s*(?:pass|ok|green)\b)|(?:\bgreen:\s*ok\b)|(?:\b\d+\/\d+\s+passing\b)/i;
 const EVIDENCE_MARK = /https?:\/\/\S+|\b[0-9a-f]{7,40}\b|[A-Za-z0-9_./-]+\.(?:log|out|txt)\b|actions\/runs\/\d+/i;
 const CITES_KATA_MEM = /(?:evidence|proof|per|see)\s*[^.\n]*(?:\.kata\/(?:progress|run-memory)|run-memory\.md|progress\.md)/i;
+
+// Unlinked pass/fail claims: progress and run memory only (memory-layout.md); not specs/ or verification-path copies.
+export function evidenceScope(relPath) {
+  if (/^specs\//.test(relPath) || /verification-path/i.test(relPath)) return false;
+  const base = relPath.split("/").pop();
+  return /^progress/.test(base) || /^run-memory/.test(base);
+}
+
+export function isResultClaimLine(line) {
+  if (/^\s*#/.test(line)) return false;
+  return RESULT_CLAIM.test(line);
+}
 
 export function evidenceProblems(where, text, { root, hasGit } = {}) {
   const problems = [];
   for (const line of text.split("\n")) {
-    if (!STATUS_CLAIM.test(line)) continue;
-    if (/anti-green|passing suite|PASS |CHECKS PASS|pass pre-fix|fingerprint|must pass|may pass|cannot pass/i.test(line)) continue;
+    if (!isResultClaimLine(line)) continue;
+    if (/anti-green|passing suite|CHECKS PASS|pass pre-fix|fingerprint|must pass|may pass|cannot pass|green check|green-check/i.test(line)) continue;
     if (EVIDENCE_MARK.test(line) || STAMP.test(line)) continue;
-    problems.push(where + ": status claims pass/ok/green without evidence link, SHA, or output file: " + line.trim().slice(0, 80));
+    problems.push(where + ": result claim without evidence link, SHA, or output file: " + line.trim().slice(0, 80));
   }
   if (hasGit && root && CITES_KATA_MEM.test(text)) {
     const ignored =
@@ -83,7 +96,7 @@ export function checkMemory(root) {
         const since = git(root, "log", "--format=%h", sha + "..HEAD", "--", ".", ":(exclude).kata").stdout.trim();
         if (since) problems.push(".kata/" + name + ": stale; " + since.split("\n").length + " code commit(s) since " + sha + " (update it and its stamp after every check)");
       }
-      problems.push(...evidenceProblems(where, e.text, { root, hasGit }));
+      if (evidenceScope(name)) problems.push(...evidenceProblems(where, e.text, { root, hasGit }));
     }
   }
   return { ok: problems.length === 0, problems, checked };

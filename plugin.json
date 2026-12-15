@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "kata",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "description": "A harness that makes agentic development more trustworthy, for individuals and teams: failable checks, verification paths, fail-closed gates, safe autonomy, and signed specs.",
   "author": {
     "name": "jimhartford",

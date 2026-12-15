@@ -9,9 +9,11 @@
 | **Blocked** | Missing permission/data/env | Stop loudly |
 | **Gate block** | Policy gate fired once on otherwise-valid work | **Stop**—do not spin in a block loop; report remainder + config to **owner**; fix gate (often after log-only tuning) |
 
-**Every exit, green or not:** record the result in .kata/progress.md, failed checks and retries included, and append the run's entry to .kata/run-memory.md (`memory-layout.md`); then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports. A green exit with a signed spec also needs `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` to pass.
+**Every exit, green or not:** record the result in .kata/progress.md, failed checks and retries included, and append the run's entry to .kata/run-memory.md (`memory-layout.md`); log local check failures when they happen (command + exit code). Then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports—do not dismiss a failing gate as a false positive; fix memory or stop.
 
-**User-facing green** is not complete until the independent acceptance check (`acceptance-check-template.md`) has no open escaped defects and the checker was not the author.
+**Green** for a kata run means every gate exits 0: `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` when a signed spec exists, and `scripts/check-kata-memory.mjs --root <repo>` always.
+
+**User-facing green** is not complete until the builder's loop finishes the fresh-context acceptance check (`acceptance-check-template.md`): zero open escaped defects after a checker that was not the author's context; repeat checker rounds until then—do not wait on an outside human unless a normal loop exit fires.
 
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 
