@@ -14,6 +14,7 @@ Paraphrased attributions only—no article text in this repo.
 | Grok Bot Teams (6 Real Org Charts) | @0xShoopy | https://x.com/0xshoopy/status/2130682845534228903 | 2026-12-09 | Boss that never does the work, specialist anti-jobs, one front door, batched approvals, second correction becomes a rule, crew symptom rows |
 | A Small Marketing Team Costs $11,000 a Month. 6 Grok Bots Cost $30. | @coolerwave | https://x.com/coolerwave/status/2128110226737877317 | 2026-12-02 | Standards from measured results, shared reference changed only with approval, reports use only pulled numbers and flag thin samples |
 | Model, Harness, You: The Three Layers of Every AI Product | @mistm1st | https://x.com/mistm1st/status/2120875195262967855 | 2026-11-12 | Prune stale rules/skills after model changes; add back only repeated stumbles |
+| GrokBot Templates (13 steps) | @0xRafy | https://x.com/0xrafy/status/2106098144320582134 | 2026-10-02 | Unsourced fields stay blank and flagged, no leftover tools, originals never overwritten |
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-14 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-14 | Complementary course-style agent skills |
 

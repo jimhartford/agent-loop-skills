@@ -44,6 +44,8 @@ Derive a standing standard (style, rubric, quality bar) from **measured results*
 
 Keep it in **one shared file** that workers read each run. A learning step may **propose** a few changes; apply them only with human approval, so the standard doesn't drift.
 
+Never overwrite originals or inputs; write outputs beside them, so a bad run costs nothing.
+
 ## Standing rules
 
 Live in what the platform **reloads every run** (rules, skills, job description)—not chat memory alone.
