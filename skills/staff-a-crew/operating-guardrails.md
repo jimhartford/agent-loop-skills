@@ -30,6 +30,10 @@ Consent, voice, identity, money above limit, signature-equivalent steps.
 
 Drafts only unless allow-listed; human sends. Collect pending approvals into **one batched list** for the human.
 
+## Scheduled runs
+
+On a routine's first scheduled run, open the saved output, not just the completion message. If a routine keeps repeating a mistake, **pause it**, fix the instruction, rerun once by hand, and resume the schedule only after the fix passes.
+
 ## Event + diff
 
 Compare one field to state file; notify only on change (`no-change-precheck-template.md`).

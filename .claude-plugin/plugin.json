@@ -1,6 +1,6 @@
 {
   "name": "kata",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews.",
   "author": {
     "name": "jimhartford",

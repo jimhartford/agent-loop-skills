@@ -37,7 +37,8 @@
 ## Cost / unattended
 
 - [ ] Routines off front door; pre-check; A2A ≤2 rounds
-- [ ] Allow-list or draft for unseen approvals (no assumed timeout)
+- [ ] Allow-list or draft for unseen approvals (no assumed timeout); approval re-requested if reviewed details change; stop tested by declining once (`../design-agent-loop/autonomy-rungs.md`)
+- [ ] Failed source check keeps last verified value with its date, not "no change" (`../staff-a-crew/no-change-precheck-template.md`); first scheduled run's saved output inspected
 
 ## SDLC
 

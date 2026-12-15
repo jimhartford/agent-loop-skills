@@ -17,4 +17,4 @@ Context is RAM; this file is disk. **Reruns should be idempotent:** reading PROG
 ## Handoff
 ```
 
-Update after every check. Board is the record of work; chat is conversation only.
+Update after every check. **Continuity test:** a fresh session given only the project folder should be able to name the latest verified result, the unfinished work, and the next check. Board is the record of work; chat is conversation only.
