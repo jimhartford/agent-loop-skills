@@ -9,6 +9,8 @@
 | **Blocked** | Missing permission/data/env | Stop loudly |
 | **Gate block** | Policy gate fired once on otherwise-valid work | **Stop**—do not spin in a block loop; report remainder + config to **owner**; fix gate (often after log-only tuning) |
 
+**Every exit, green or not:** record the result in .kata/progress.md, failed checks and retries included, and append the run's entry to .kata/run-memory.md (`memory-layout.md`); then run `scripts/check-kata-memory.mjs --root <repo>` and fix what it reports. A green exit with a signed spec also needs `../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>` to pass.
+
 **Harness enforces caps** (counters, hard stops)—the model does not get to “decide” it is within budget.
 
 **Non-green exits:** route to a **named owner** (human role, ops bot, ticket) with **PROGRESS / state file attached**—not a chat-only “I stopped.”

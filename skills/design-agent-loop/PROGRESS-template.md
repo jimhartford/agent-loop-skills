@@ -4,7 +4,7 @@ Context is RAM; this file is disk. Keep it in the changed repo's `.kata/` folder
 
 ```markdown
 # Progress: <task id>
-repo: <owner/name> @ <commit> · checked: <date>
+repo: <owner/name> @ <commit> · source: <spec or check> · checked: <date>
 
 ## Goal
 ## Green check (link)
@@ -18,4 +18,4 @@ repo: <owner/name> @ <commit> · checked: <date>
 ## Handoff
 ```
 
-Update after every check. **Continuity test:** a fresh session given only the project folder should be able to name the latest verified result, the unfinished work, and the next check. Board is the record of work; chat is conversation only.
+Update after every check, failed ones and retries included, each with its output or a link; a log that lists only passes is not a record. **Continuity test:** a fresh session given only the project folder should be able to name the latest verified result, the unfinished work, and the next check. Board is the record of work; chat is conversation only.

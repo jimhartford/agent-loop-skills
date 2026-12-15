@@ -23,9 +23,9 @@ description: >-
 0. **Symptom → missing piece** (`symptom-diagnostic.md`) when the loop “feels wrong” but levels are unclear.
 1. **Symptom → ladder** (`engineering-ladder.md`). Fix current level before climbing.
 2. **Known-good start** — bring the app/workspace to a **working baseline** first (`verification-path-template.md`). If start fails, **that fix is the only job** this run.
-3. **Green check first** (`green-check-template.md`): fail pre-fix; fast, deterministic, out of agent write scope; watch one fail if possible. **Skip a tight loop** when the check is expensive to evaluate—run investigate/draft with human gate instead.
+3. **Green check first** (`green-check-template.md`): fail pre-fix; fast, deterministic, out of agent write scope; watch one fail if possible. **Skip a tight loop** when the check is expensive to evaluate—run investigate/draft with human gate instead. With a signed spec, green includes its checks run verbatim: `node ../clarify-spec/scripts/check-spec.mjs --run --root <repo> <spec>`.
 4. **Harness** (L1–2): smallest tools for that check; `PROGRESS-template.md` (in each changed repo's `.kata/`, `memory-layout.md`) + walls (sandbox, **harness-enforced** budgets/turn caps)—not wishes.
-5. **Verification paths** when behaviour matters (`verification-path-template.md`). Optional: pstack `create-verification-skill`, `statechart` if installed.
+5. **Verification path** (`verification-path-template.md`): **required** when the task ships something a user operates (UI, game, CLI, API); optional otherwise. For that work the green check is not green until it includes at least one end-to-end run of the real built artifact (a scripted browser play-through, a CLI or API call against the build) asserting the behaviours the spec's done criteria name; "it starts" or "no console errors" alone is not one. Extras if installed: pstack `create-verification-skill`, `statechart`.
 6. **Loop feedback** (L4): `feedback-shape.md`, `loop-exits.md`. **Build work:** **one unit per run**, each with its own proof (`../staff-a-crew/run-batch-limits.md`).
 7. **Graph last** (L5–6): only when work **splits cleanly** and **each node has its own check**. Multi-agent helps **divisible** work; hurts **one sequential plan** you are still discovering—stay in one loop until the check and splits are obvious. Run branches in parallel only when each has its inputs ready and they don't edit the same artifact; branches that all wait on the same missing input, or collide on one file, add coordination without saving time. When agents can queue follow-up tasks themselves, cap how many each task may spawn and give the queue a budget; have every spawned task read the shared facts and dead ends first, so parallel workers don't repeat the same failed approach.
 8. **Gates + rungs** (`autonomy-rungs.md`): freeze passed nodes; cost of undo; stop at irreversible steps.
@@ -33,6 +33,7 @@ description: >-
 ## Key rules
 
 - Weakest accepted proof sets loop strength.
+- A test must be able to fail when the behaviour it names breaks; watch it fail once (`green-check-template.md`). One that cannot is verifier theater.
 - Same failure twice → `loop-exits.md` (no blind retry).
 - A loop fixes work, not a bad question.
 
@@ -46,10 +47,11 @@ description: >-
 | `loop-exits.md` | Stop conditions |
 | `PROGRESS-template.md` | Disk memory; idempotent reruns |
 | `memory-layout.md` | Per-repo `.kata/` memory, cross-repo note, commit vs ignore |
+| `scripts/check-kata-memory.mjs` | Checks `.kata/` provenance stamps and stale progress; run at every loop exit (`loop-exits.md`) |
 | `autonomy-rungs.md` | Investigate → draft → approve → auto |
 | `symptom-diagnostic.md` | Symptom → missing harness piece |
 | `agents-ladder-sync.md` | Ladder block in a project's `AGENTS.md` (`scripts/ensure-agents-ladder.mjs`) |
 
 ## Return
 
-Ladder level, green check, harness list, verification runbook if needed, gate table, rung + receipt.
+Ladder level, green check, harness list, verification runbook if needed, gate table, rung + receipt, `check-kata-memory.mjs` output.

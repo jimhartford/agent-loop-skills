@@ -4,6 +4,7 @@ Append one entry after each run to the loop repo's `.kata/` run memory, and keep
 
 ```markdown
 ## Run <id> — <date> — artifact <version/sha>
+- repo: <owner/name> @ <commit> · source: <check output / log link> · checked: <date>
 - Trigger: <registry ID or manual>
 - Result: green | same failure twice | stall | budget | blocked | gate block
 - What worked: <approach> (evidence: <check output / link>)

@@ -4,12 +4,12 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-adapters.mjs",
-    "validate": "node scripts/sync-adapters.mjs --check && node scripts/validate-plugin.mjs && node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs",
-    "test": "node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs"
+    "validate": "node scripts/sync-adapters.mjs --check && node scripts/validate-plugin.mjs && node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs",
+    "test": "node --test scripts/ensure-agents-ladder.test.mjs scripts/clarify-spec.test.mjs scripts/check-kata-memory.test.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
     "yaml": "^2.8.1"
   },
-  "version": "1.11.1"
+  "version": "1.12.0"
 }

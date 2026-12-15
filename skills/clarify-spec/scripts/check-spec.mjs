@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // check-spec.mjs: checks a clarify-spec spec file. Node 18+, no dependencies.
 //   node check-spec.mjs [--stage questions|ready] [--root <dir>] <spec>
+//   node check-spec.mjs --run --root <dir> [--timeout <seconds>] <spec>
 //   node check-spec.mjs --fingerprint <spec>
 // Exit 0 when the spec passes the stage, 1 when it does not, 2 on bad usage.
-import { readFileSync, existsSync, statSync, realpathSync } from "node:fs";
+import { readFileSync, existsSync, statSync, realpathSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,8 +74,66 @@ function citeProblem(root, cite, src) {
   return null;
 }
 
+// Tokens in a check command that name a file, folder, or glob (not flags, quoted text, or URLs).
+export function pathTokens(cmd) {
+  return cmd
+    .replace(/"[^"]*"|'[^']*'/g, " ")
+    .split(/\s+|&&|\|\||[;|]/)
+    .filter((t) => t && !/^[-$&<>]|[=<>]|^[a-z]+:\/\//i.test(t) && !/^\d+(\.\d+)*$/.test(t))
+    .filter((t) => /[/*?]|\.[A-Za-z0-9]{1,6}$/.test(t));
+}
+
+function listFiles(root) {
+  const out = [];
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git" || out.length > 50000) continue;
+      const r = rel ? rel + "/" + e.name : e.name;
+      if (e.isDirectory()) walk(join(dir, e.name), r);
+      else out.push(r);
+    }
+  };
+  walk(root, "");
+  return out;
+}
+
+const globRe = (g) =>
+  new RegExp("^" + g.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*\*\/?/g, "\0").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\0/g, ".*") + "$");
+
+// Path tokens in cmd that match nothing under root. A bare file name matches that name anywhere
+// in the tree; a path with a slash matches itself or, as test runners filter, a path it prefixes.
+export function missingPaths(cmd, root) {
+  let files;
+  const all = () => (files ??= listFiles(root));
+  return pathTokens(cmd).filter((tok) => {
+    if (isAbsolute(tok)) return !existsSync(tok);
+    const t = tok.replace(/^\.\//, "").replace(/\/$/, "");
+    if (!t || !inside(root, t)) return true;
+    if (/[*?]/.test(t)) {
+      const re = globRe(t);
+      return !all().some((f) => re.test(f) || (!t.includes("/") && re.test(f.split("/").pop())));
+    }
+    if (existsSync(resolve(root, t))) return false;
+    return t.includes("/") ? !all().some((f) => f.startsWith(t)) : !all().some((f) => f === t || f.endsWith("/" + t));
+  });
+}
+
+// Runs each check from root, fail closed: a missing path, non-zero exit, signal, or timeout fails it.
+export function runChecks(checks, root, { timeoutMs = 300000 } = {}) {
+  return checks.map((c) => {
+    const missing = missingPaths(c.cmd, root);
+    if (missing.length) return { ...c, ok: false, result: "not run: " + missing.join(", ") + " not found under " + root };
+    const r = spawnSync(c.cmd, { cwd: root, shell: true, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+    const tail = ((r.stdout ?? "") + (r.stderr ?? "")).trim().split("\n").slice(-3).join(" | ");
+    if (r.error) return { ...c, ok: false, result: (r.error.code === "ETIMEDOUT" ? "timed out" : r.error.message) + (tail ? " — " + tail : "") };
+    if (r.status !== 0) return { ...c, ok: false, result: (r.signal ? "killed by " + r.signal : "exit " + r.status) + (r.status === 127 ? " (command not found)" : "") + (tail ? " — " + tail : "") };
+    return { ...c, ok: true, result: "exit 0" };
+  });
+}
+
 export function checkSpec(text, { stage = "ready", root } = {}) {
   const problems = [];
+  const checks = [];
   const blanks = [];
   const delegated = new Set();
   const S = split(lf(text).split("\n"), /^## (.+?)\s*$/);
@@ -192,6 +252,10 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
       if (!c || !c[2].trim()) problems.push(label + ": no check: or procedure: line");
       else if (c[1].toLowerCase() === "check" && !/`[^`]+`/.test(c[2])) problems.push(label + ": check: needs a command in backticks");
       else if (NOT_DETERMINISTIC.test(c[2])) problems.push(label + ": check is a judgment call, not a runnable check");
+      else if (c[1].toLowerCase() === "check") {
+        const cmd = /`([^`]+)`/.exec(c[2])[1];
+        checks.push({ label, cmd, missing: root ? missingPaths(cmd, root) : [] });
+      }
     };
     const list = (name, label) => {
       if (S["acceptance criteria"] && !ac[name]) problems.push("Acceptance criteria: missing ### " + label);
@@ -234,7 +298,7 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
     for (const d of delegated) if (!new RegExp("\\b" + d + "\\b").test(shown)) problems.push("Sign-off: delegated " + d + " not shown back (Delegated shown: " + d + " = <value>)");
   }
 
-  return { ok: problems.length === 0, problems, blanks, fingerprint: fingerprint(text) };
+  return { ok: problems.length === 0, problems, blanks, checks, fingerprint: fingerprint(text) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -245,10 +309,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   };
   const stage = opt("--stage") ?? "ready";
   const root = opt("--root");
+  const timeout = Number(opt("--timeout") ?? 300);
   const fpOnly = args.includes("--fingerprint");
-  const file = args.filter((a) => a !== "--fingerprint")[0];
-  if (!file || !["questions", "ready"].includes(stage)) {
-    console.error("usage: check-spec.mjs [--stage questions|ready] [--root <dir>] <spec> | --fingerprint <spec>");
+  const run = args.includes("--run");
+  const file = args.filter((a) => a !== "--fingerprint" && a !== "--run")[0];
+  if (!file || !["questions", "ready"].includes(stage) || (run && (!root || stage !== "ready")) || !(timeout > 0)) {
+    console.error("usage: check-spec.mjs [--stage questions|ready] [--root <dir>] <spec> | --run --root <dir> [--timeout <seconds>] <spec> | --fingerprint <spec>");
     process.exit(2);
   }
   let text;
@@ -266,5 +332,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const p of r.problems) console.log("- " + p);
   if (r.blanks.length) console.log("Flagged blanks: " + r.blanks.join("; "));
   console.log(r.ok ? (stage === "questions" ? "QUESTIONS OK" : "READY") + " (fingerprint " + r.fingerprint + ")" : "NOT READY: " + r.problems.length + " problem(s)");
-  process.exit(r.ok ? 0 : 1);
+  if (!run) {
+    // Specs are signed before the checks are written, so a missing path is listed, not failed; --run fails it.
+    const pending = [...new Set(r.checks.flatMap((c) => c.missing))];
+    if (pending.length) console.log("Check paths not found yet (--run fails on these): " + pending.join(", "));
+    process.exit(r.ok ? 0 : 1);
+  }
+  const ran = runChecks(r.checks, root, { timeoutMs: timeout * 1000 });
+  for (const c of ran) console.log((c.ok ? "PASS " : "FAIL ") + c.label + ": `" + c.cmd + "` " + c.result);
+  const failed = ran.filter((c) => !c.ok).length;
+  if (!ran.length) console.log("CHECKS FAILED: the spec has no check: commands to run");
+  else console.log(failed ? "CHECKS FAILED: " + failed + " of " + ran.length : "CHECKS PASS: " + ran.length + " of " + ran.length);
+  process.exit(r.ok && ran.length && !failed ? 0 : 1);
 }

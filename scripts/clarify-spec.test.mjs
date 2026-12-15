@@ -2,12 +2,12 @@
 // Tests the clarify-spec checker against the shipped example spec and fixtures.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkSpec, fingerprint } from "../skills/clarify-spec/scripts/check-spec.mjs";
+import { checkSpec, fingerprint, missingPaths } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(root, "skills/clarify-spec/scripts/check-spec.mjs");
@@ -153,4 +153,47 @@ test("approval definition: the one definition in create-bot-from-spec keeps the 
   assert.match(def, /self-approval fails closed/);
   assert.match(def, /without a recorded owner delegation/);
   assert.match(def, /run summary or PR/);
+});
+
+// --- check commands that cannot run (v1.12.0) ---
+const allChecks = (text, cmd) => text.replace(/^(\s+check: )`[^`]+`/gm, (_, p) => p + "`" + cmd + "`");
+const runRoot = (files) => {
+  const dir = mkdtempSync(join(tmpdir(), "kata-run-"));
+  for (const f of ["README.md", "package.json"]) writeFileSync(join(dir, f), readFileSync(join(CONTEXT, f)));
+  for (const [name, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), body);
+  }
+  return dir;
+};
+
+test("check paths: a check naming a file that is not there is listed, and the right file clears it", () => {
+  const dir = runRoot({ "src/maze.test.js": "" });
+  const ts = checkSpec(resign(allChecks(EXAMPLE, "npm test -- --run src/maze.test.ts")), { root: dir });
+  assert.deepEqual(ts.problems, []);
+  assert.deepEqual([...new Set(ts.checks.flatMap((c) => c.missing))], ["src/maze.test.ts"]);
+  const js = checkSpec(resign(allChecks(EXAMPLE, "npm test -- --run src/maze.test.js -t \"pellet count\"")), { root: dir });
+  assert.deepEqual(js.checks.flatMap((c) => c.missing), []);
+  assert.deepEqual(missingPaths("vitest run src/*.test.js maze.test.js src/maze", dir), []);
+  assert.deepEqual(missingPaths("vitest run src/*.test.ts tests/", dir), ["src/*.test.ts", "tests/"]);
+  assert.deepEqual(missingPaths("node ../outside.mjs", dir), ["../outside.mjs"]);
+});
+
+test("--run: every check runs from the root and fails closed on a missing path or a non-zero exit", () => {
+  const dir = runRoot({ "ok.mjs": "process.exit(0)", "bad.mjs": "process.exit(3)" });
+  const passing = resign(allChecks(EXAMPLE, "node ok.mjs"));
+  let r = cli(passing, "--run", "--root", dir);
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /CHECKS PASS: 5 of 5/);
+  r = cli(resign(swap(passing, "`node ok.mjs`", "`node bad.mjs`")), "--run", "--root", dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /FAIL .*`node bad.mjs` exit 3/);
+  assert.match(r.stdout, /CHECKS FAILED: 1 of 5/);
+  r = cli(resign(swap(passing, "`node ok.mjs`", "`node gone.mjs`")), "--run", "--root", dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /not run: gone\.mjs not found/);
+  r = cli(resign(swap(passing, "`node ok.mjs`", "`nonexistent-kata-cmd`")), "--run", "--root", dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /exit 127 \(command not found\)/);
+  assert.equal(cli(passing, "--run").status, 2, "--run needs --root");
 });

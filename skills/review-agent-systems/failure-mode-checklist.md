@@ -4,7 +4,7 @@
 
 - [ ] Tools minimal for green check
 - [ ] **Known-good start** fails loudly before feature work (`../design-agent-loop/verification-path-template.md`)
-- [ ] PROGRESS / board / commits; idempotent reruns
+- [ ] PROGRESS / board / commits; idempotent reruns; `.kata/` passes `../design-agent-loop/scripts/check-kata-memory.mjs`
 - [ ] Walls = permissions/budgets
 
 ## Loop
@@ -44,7 +44,8 @@
 
 ## SDLC
 
-- [ ] Copied example fixed; verification path if behaviour matters (`design-agent-loop`)
+- [ ] Copied example fixed; verification path and an end-to-end run of the real artifact when users operate it (`design-agent-loop`)
+- [ ] Diff holds only intended source: no generated, vendored, build, or secret files; `.gitignore` covers what the build and tests write
 
 ## Human placement
 
