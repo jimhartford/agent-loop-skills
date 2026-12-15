@@ -29,7 +29,7 @@
 - [ ] **Board is record**; handoff fields; chat not state
 - [ ] Job + periodic summary; standing rules reload every run
 - [ ] **Untrusted external text** treated as data; ingest step has no dangerous tools (`../staff-a-crew/operating-guardrails.md`)
-- [ ] Fetch stale-sensitive facts; memory not sole source of truth
+- [ ] Fetch stale-sensitive facts; memory not sole source of truth; conflicting rules or memories logged with quotes for a human, not silently resolved (`../encode-agent-lessons/memory-hygiene.md`)
 - [ ] Drafts-only / stop at irreversible or outside-facing; approvals **batched** via the front door, which specialists don't bypass
 - [ ] Time baseline, batch caps, spend/credential guardrails (optional)
 - [ ] Shared standard derived from measured examples; changed only with approval (`../staff-a-crew/operating-guardrails.md`); reports don't invent numbers/quotes and flag thin samples; unsourced fields left blank; originals not overwritten

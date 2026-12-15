@@ -19,7 +19,7 @@ Standing rules belong where the platform **reloads every run**.
 
 ## When to use
 
-Repeated chat corrections (the **second** time the same correction is needed, encode it—don't wait for a third); viral suppressions; contradictory rules.
+Repeated chat corrections (the **second** time the same correction is needed, encode it—don't wait for a third); viral suppressions; contradictory rules or memories (log both sides with quotes and assumptions; don't merge or delete; `memory-hygiene.md`).
 
 ## Workflows
 
