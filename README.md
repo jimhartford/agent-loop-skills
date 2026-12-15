@@ -1,6 +1,17 @@
 # kata
 
-Portable **agent-system design** playbooks: harnesses, loops, graphs, crews, gates, and cost control. One set of [Agent Skills](https://agentskills.io) that loads in Cursor, Claude Code, Codex, GitHub Copilot, Gemini CLI, Grok Build, and any tool that reads `SKILL.md`.
+kata is a harness that makes agentic development more trustworthy, for an individual developer and for a team or company. It is one set of [Agent Skills](https://agentskills.io) that loads in Cursor, Claude Code, Codex, GitHub Copilot, Gemini CLI, Grok Build, and any tool that reads `SKILL.md`.
+
+An agent that says "done" is not evidence. kata's skills set up the checks and records that let you see for yourself that the work is right:
+
+- **Checks that can fail, plus proof the work got done.** `design-agent-loop` writes the green check before any edits. The check must be fast and deterministic, run without a human, and sit outside the agent's write scope. It should fail before the fix, and a pass is tied to the version of the artifact it checked. Each unit of work carries its own proof.
+- **Verification paths.** When behavior matters, a runbook brings the workspace to a known-good start, exercises the flow, and captures evidence. Where a reference already knows the right answer, such as the old implementation or replayed real requests, the result is compared against it on the same inputs.
+- **Fail-closed gates.** A check before an action that errors, times out, returns unknown, or has no data counts as failed. A must-pass gate is not outvoted by good scores elsewhere, and time-sensitive checks run again on the final state right before the action.
+- **Safe autonomy rungs.** Agents move from investigate to draft to act with approval to autonomous, and only after clean runs at each rung. Promotion to autonomous also needs the owner's explicit approval. Irreversible or outside-facing steps stop for a human. `run-autonomous-loop` adds a harness-enforced budget, drift checks against a frozen spec, and a kill switch.
+- **Catching recurring failures.** `encode-agent-lessons` turns a correction that is needed a second time into a check, code, or a skill instead of another chat message. `review-agent-systems` reviews loops, crews, and skills against a failure-mode checklist and ranks evidence from deterministic automation down to the model's own report.
+- **Specs signed off before work starts.** `clarify-spec` derives what it can from the repo and the conversation, asks only about what is still unknown, and never guesses. No build starts until its checker prints READY and the owner has approved the spec's current fingerprint.
+
+**Solo or in a team.** On your own, you are the owner who signs off specs and approves irreversible steps, and the ladder sync keeps the engineering ladder in your project's `AGENTS.md`. In a corporate team, that same `AGENTS.md` block is a shared ladder for everyone working in the repo, and it can be reviewed and versioned like any other file. Policy goes into gates in code rather than the model's confidence, and approvals cover only the exact action and artifact version a person reviewed. `review-agent-systems` gives reviewers a checklist to audit a system with, `run-autonomous-loop` records each run with evidence links and checks for drift from the frozen spec, and `staff-a-crew` splits work across a small crew where a separate checker reviews the artifact and check output, not the author's reasoning.
 
 Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md) (no article text in repo).
 

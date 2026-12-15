@@ -4,13 +4,13 @@
     "name": "jimhartford"
   },
   "metadata": {
-    "description": "kata: agent loop, crew, and skill design playbooks."
+    "description": "kata: a harness for trustworthy agentic development."
   },
   "plugins": [
     {
       "name": "kata",
       "source": "./",
-      "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews."
+      "description": "A harness that makes agentic development more trustworthy, for individuals and teams: failable checks, verification paths, fail-closed gates, safe autonomy, and signed specs."
     }
   ]
 }
