@@ -1,6 +1,6 @@
 # kata
 
-**Cursor plugin** for **agent-system design**: harnesses, loops, graphs, crews, gates, and cost control—for engineers using Cursor agents.
+Portable **agent-system design** playbooks: harnesses, loops, graphs, crews, gates, and cost control. One set of [Agent Skills](https://agentskills.io) that loads in Cursor, Claude Code, Codex, GitHub Copilot, Gemini CLI, Grok Build, and any tool that reads `SKILL.md`.
 
 Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md) (no article text in repo).
 
@@ -16,7 +16,9 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `review-agent-systems` | Failure-mode checklist + evidence ladder |
 | `encode-agent-lessons` | Inverted pyramid, lesson encoding order |
 
-Also: rule `agentic-engineering-ladder`, command `/review-loop` (→ `review-agent-systems`).
+Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, and a `/review-loop` command (→ `review-agent-systems`) where the tool supports plugin commands.
+
+Skills that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
 ## Works alongside pstack
 
@@ -26,17 +28,51 @@ Related: [mattpocock/skills](https://github.com/mattpocock/skills) for other com
 
 ## Install
 
-1. **Cursor Plugins** — add this repo per [Plugins reference](https://cursor.com/docs/reference/plugins).
-2. **Validate locally:** `npm ci && npm run validate`
+Install the whole set: skills point at each other's helper files (`../<skill>/file.md`), so a skill installed on its own loses those links.
 
-**Format docs:** [cursor.com/docs/reference/plugins](https://cursor.com/docs/reference/plugins), [cursor/plugins](https://github.com/cursor/plugins).
+"Tested" means installed with that tool's CLI on Linux on 2026-12-15 and the five skills showed up in its plugin or skill list. Nothing was run inside a signed-in agent session.
+
+| Tool | Install | Status |
+| --- | --- | --- |
+| **Claude Code** | `/plugin marketplace add jimhartford/kata` then `/plugin install kata@kata` (one step on 2.1.275+: `/plugin install kata --marketplace jimhartford/kata`) | Tested (v2.1.347): `claude plugin validate` passes; 5 skills + `/review-loop` |
+| **Codex** (CLI, ChatGPT desktop) | `codex plugin marketplace add jimhartford/kata`, then `/plugins` in Codex (or `codex plugin add kata@kata`). Start a new session. | Tested (codex-cli 0.177.4): installs, 5 skills in the plugin |
+| **GitHub Copilot CLI** | `copilot plugin marketplace add jimhartford/kata` then `copilot plugin install kata@kata` | Tested (1.0.126): "Installed 5 skills" |
+| **Gemini CLI** | `gemini extensions install https://github.com/jimhartford/kata` | Tested (0.73.0): 5 skills in `gemini skills list`; `/review-loop` ships as `commands/review-loop.toml` |
+| **Cursor** | Add `jimhartford/kata` as a plugin per the [Plugins reference](https://cursor.com/docs/reference/plugins). Reads `.cursor-plugin/` (skills, rule, command). | Docs only |
+| **Grok Build CLI** | `grok plugin marketplace add jimhartford/kata` then `grok plugin install kata --trust` (reads `.claude-plugin/marketplace.json`) | Docs only. Doesn't load `.mdc` rules. |
+| **Grok Build Agents Window** | Import the repo; it reads `.cursor-plugin/marketplace.json` | Docs only |
+| **Grok Bot** | Install from a plugin marketplace; loads `skills/*/SKILL.md` only | Docs only |
+| **VS Code, Kiro, other [Agent Plugins](https://agent-plugins.org/compatible-clients) clients** | Point the client at this repo; root `plugin.json` is an Agent Plugins 1.0 manifest | Docs only |
+| **Windsurf / Devin, OpenCode, Amp, and other `SKILL.md` readers** | `npx skills add jimhartford/kata` (copies `skills/*` into the tool's skills folder), or copy `skills/*` into `~/.agents/skills/` | `npx skills add --list` finds all 5; per-tool loading is docs only |
+
+Always-on rule: tools that read `AGENTS.md` (Codex, Windsurf/Devin, Copilot, Grok Build) get the ladder when you work *inside this repo*. To use it in your own projects, copy the ladder section of [AGENTS.md](./AGENTS.md) into that project's `AGENTS.md`. In every tool the ladder also ships with `design-agent-loop` as `engineering-ladder.md`.
+
+### Not supported
+
+- **Plugin commands outside Cursor, Claude Code, and Gemini CLI.** Codex, Copilot, and Agent Plugins 1.0 carry skills (and MCP) only; use the `review-agent-systems` skill directly.
+- **Agent-requested rules outside Cursor.** The `.mdc` rule format (`alwaysApply`, `description`) is Cursor's. Other tools get the same text as `AGENTS.md` (always on, repo-scoped) or as a skill helper (on demand).
 
 ## Layout
 
 ```
-.cursor-plugin/plugin.json
-rules/  commands/  skills/<name>/SKILL.md + helpers
-scripts/validate-plugin.mjs
+skills/<name>/SKILL.md + helpers     canonical playbooks (Agent Skills format)
+plugin.json                          Agent Plugins 1.0 (Codex, Copilot, VS Code, Cursor, Grok Bot, ...)
+.cursor-plugin/                      Cursor plugin + marketplace (also Grok Build Agents Window)
+.claude-plugin/                      Claude Code plugin + marketplace (also Grok Build CLI, Copilot CLI)
+.agents/plugins/marketplace.json     Codex repo marketplace
+gemini-extension.json                Gemini CLI extension
+rules/*.mdc, AGENTS.md               ladder rule (generated from skills/design-agent-loop/engineering-ladder.md)
+commands/review-loop.md | .toml      /review-loop (Cursor + Claude Code | Gemini CLI)
+scripts/sync-adapters.mjs            regenerates the rule, AGENTS.md, and manifest versions
+scripts/validate-plugin.mjs          checks skills, refs, and every manifest
 ```
+
+## Contributing
+
+1. Edit only `skills/` (and `skills/design-agent-loop/engineering-ladder.md` for the rule).
+2. Bump `version` in `.cursor-plugin/plugin.json`, then `npm run sync`.
+3. `npm ci && npm run validate`: checks that every manifest parses, names and versions match, marketplace sources exist, the root `plugin.json` passes the Agent Plugins 1.0 schema, generated files are in sync, and skills reference only skill-relative paths.
+
+**Format docs:** [Agent Skills](https://agentskills.io/specification) · [Agent Plugins](https://agent-plugins.org) · [Cursor plugins](https://cursor.com/docs/reference/plugins) · [Claude Code plugins](https://code.claude.com/docs/en/plugins-reference) · [Codex plugins](https://developers.openai.com/codex/plugins/build) · [Copilot CLI plugins](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating) · [Gemini CLI extensions](https://geminicli.com/docs/extensions/reference/) · [Windsurf/Devin skills](https://docs.windsurf.com/windsurf/cascade/skills)
 
 License: [MIT](./LICENSE).

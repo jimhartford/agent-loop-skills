@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate-plugin.mjs"
+    "sync": "node scripts/sync-adapters.mjs",
+    "validate": "node scripts/sync-adapters.mjs --check && node scripts/validate-plugin.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
-    "ajv-formats": "^3.0.1",
     "yaml": "^2.8.1"
-  }
+  },
+  "version": "1.5.0"
 }

@@ -13,10 +13,10 @@ Before schedules/handoffs; after false greens; when adding agents or skills.
 
 ## Process
 
-1. `failure-mode-checklist.md` — pass/fail/n/a with evidence. Use `design-agent-loop/symptom-diagnostic.md` when symptoms don’t map cleanly to a section.
+1. `failure-mode-checklist.md` — pass/fail/n/a with evidence. Use `../design-agent-loop/symptom-diagnostic.md` when symptoms don’t map cleanly to a section.
 2. Evidence rank: deterministic → observable → independent → self-report.
 3. Gates: cost of undo; freeze passed graph nodes.
-4. Autonomy: `design-agent-loop/autonomy-rungs.md`; reversible vs irreversible stops.
+4. Autonomy: `../design-agent-loop/autonomy-rungs.md`; reversible vs irreversible stops.
 5. Cost/crew: `staff-a-crew` helpers; unattended = allow-list or draft (no fixed expiry time).
 6. Fixes: structure (API/CI/lint) before new prose.
 
@@ -24,4 +24,4 @@ Before schedules/handoffs; after false greens; when adding agents or skills.
 
 Checklist table, top three structural changes, patch suggestions.
 
-See `encode-agent-lessons` for recurring mistakes. Command `/review-loop` loads this skill.
+See `encode-agent-lessons` for recurring mistakes. Where the tool supports plugin commands, `/review-loop` loads this skill.

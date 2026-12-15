@@ -1,0 +1,21 @@
+{
+  "name": "kata",
+  "version": "1.5.0",
+  "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews.",
+  "author": {
+    "name": "jimhartford",
+    "url": "https://github.com/jimhartford"
+  },
+  "homepage": "https://github.com/jimhartford/kata",
+  "repository": "https://github.com/jimhartford/kata",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "skills",
+    "loops",
+    "harness",
+    "verification",
+    "multi-agent",
+    "agent-skills"
+  ]
+}

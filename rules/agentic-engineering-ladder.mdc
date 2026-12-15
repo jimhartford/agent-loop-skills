@@ -5,6 +5,8 @@ description: >-
 alwaysApply: false
 ---
 
+<!-- Generated from skills/design-agent-loop/engineering-ladder.md by scripts/sync-adapters.mjs. Edit that file, then run: npm run sync -->
+
 # Agentic engineering ladder
 
 You are not the agent; you are (or replace) parts of the system around it. Climb one level at a time when the level you are on breaks in a predictable way.
@@ -26,4 +28,4 @@ You are not the agent; you are (or replace) parts of the system around it. Climb
 
 **Human placement:** spend attention where undo is expensive or impossible; automate or gate everything else.
 
-For workflows, open the matching plugin skill (`design-agent-loop`, `staff-a-crew`, `review-agent-systems`, `encode-agent-lessons`) instead of improvising.
+For workflows, open the matching kata skill (`design-agent-loop`, `staff-a-crew`, `review-agent-systems`, `encode-agent-lessons`) instead of improvising.

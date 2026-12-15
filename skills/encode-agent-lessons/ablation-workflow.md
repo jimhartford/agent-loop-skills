@@ -36,7 +36,7 @@ Ablation above tests one candidate at a time. When the model or runtime changes,
 This complements adding rules: encode a correction on its second occurrence under the current model; prune after the model or runtime changes.
 
 ## Meta-loop rule
-A loop that improves the setup **must not edit its own guardrails** (checks, caps, allow-lists). Those files live outside the agent’s write scope—same as `design-agent-loop/green-check-template.md`.
+A loop that improves the setup **must not edit its own guardrails** (checks, caps, allow-lists). Those files live outside the agent’s write scope—same as `../design-agent-loop/green-check-template.md`.
 
 ## Notes
 ```

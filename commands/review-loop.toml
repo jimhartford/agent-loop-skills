@@ -1,0 +1,6 @@
+# Gemini CLI adapter for commands/review-loop.md (Cursor and Claude Code read the .md file).
+description = "Run the review-agent-systems skill checklist on a loop, crew, or skill."
+prompt = """
+Activate the review-agent-systems skill and work through its failure-mode-checklist.md with me.
+{{args}}
+"""

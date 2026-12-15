@@ -1,0 +1,17 @@
+{
+  "name": "kata",
+  "owner": {
+    "name": "jimhartford"
+  },
+  "metadata": {
+    "description": "kata: agent loop, crew, and skill design playbooks."
+  },
+  "plugins": [
+    {
+      "name": "kata",
+      "source": "./",
+      "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews.",
+      "category": "development"
+    }
+  ]
+}
