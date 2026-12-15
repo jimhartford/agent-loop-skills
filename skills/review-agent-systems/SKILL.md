@@ -1,8 +1,8 @@
 ---
 name: review-agent-systems
 description: >-
-  Review loops, crews, and skills with a failure-mode checklist and evidence
-  ladder. Use before automation, after incidents, or when cost/quality drifts.
+  Use before automating, after incidents, or when cost/quality drifts. Reviews
+  loops, crews, and skills with a failure-mode checklist and evidence ladder.
 ---
 
 # Review agent systems

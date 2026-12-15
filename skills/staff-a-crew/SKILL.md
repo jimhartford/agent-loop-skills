@@ -1,8 +1,9 @@
 ---
 name: staff-a-crew
 description: >-
-  Staff the smallest multi-agent crew that covers the work: jobs, board, checker,
-  cost control, guardrails. Use when one chat mixes roles or usage outruns value.
+  Use when one chat mixes roles or usage outruns value. Staffs the smallest
+  multi-agent crew that covers the work: jobs, board, checker, cost control,
+  guardrails.
 ---
 
 # Staff a crew

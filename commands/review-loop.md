@@ -5,4 +5,4 @@ description: Run the review-agent-systems skill checklist on a loop, crew, or sk
 
 # Review loop
 
-Load skill **`review-agent-systems`** and work through `failure-mode-checklist.md` with the human.
+Load skill **`review-agent-systems`** and work through `skills/review-agent-systems/failure-mode-checklist.md` with the human.

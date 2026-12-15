@@ -1,9 +1,9 @@
 ---
 name: design-agent-loop
 description: >-
-  Design harness, loop, or graph: failable checks, verification paths, feedback,
-  gates, autonomy rungs. Use when retries spin, proof is weak, or work should
-  parallelize.
+  Use when retries spin, proof is weak, or work should parallelize. Designs the
+  harness, loop, or graph: failable checks, verification paths, feedback, gates,
+  autonomy rungs.
 ---
 
 # Design agent loop
