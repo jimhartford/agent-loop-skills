@@ -1,0 +1,126 @@
+// node --test scripts/clarify-spec.test.mjs
+// Tests the clarify-spec checker against the shipped example spec and fixtures.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { checkSpec, fingerprint } from "../skills/clarify-spec/scripts/check-spec.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPT = join(root, "skills/clarify-spec/scripts/check-spec.mjs");
+const CONTEXT = join(root, "scripts/fixtures/clarify-spec");
+const EXAMPLE = readFileSync(join(root, "skills/clarify-spec/example-spec.md"), "utf8");
+const QUESTIONS = readFileSync(join(CONTEXT, "questions-stage.md"), "utf8");
+
+const ready = (text) => checkSpec(text, { root: CONTEXT });
+const asked = (text) => checkSpec(text, { stage: "questions", root: CONTEXT });
+const swap = (text, from, to) => {
+  assert.ok(text.includes(from), "fixture lacks: " + from);
+  return text.replace(from, to);
+};
+// Re-sign after an edit, so a test isolates one rule from the fingerprint gate.
+const resign = (text) => {
+  const fp = fingerprint(text);
+  return text.replace(/^Fingerprint: .*$/m, "Fingerprint: " + fp).replace(/^Approved: .*$/m, 'Approved: "approve ' + fp + '" (owner, this conversation)');
+};
+const fails = (r, pattern) => {
+  assert.equal(r.ok, false, "expected NOT READY");
+  assert.ok(r.problems.some((p) => pattern.test(p)), "no problem matching " + pattern + " in:\n" + r.problems.join("\n"));
+};
+const cli = (text, ...args) => {
+  const file = join(mkdtempSync(join(tmpdir(), "kata-spec-")), "spec.md");
+  writeFileSync(file, text);
+  return spawnSync(process.execPath, [SCRIPT, ...args, file], { encoding: "utf8" });
+};
+
+test("baseline: the shipped example is READY and the questions fixture passes its stage", () => {
+  assert.deepEqual(ready(EXAMPLE).problems, []);
+  assert.deepEqual(asked(QUESTIONS).problems, []);
+  const r = cli(EXAMPLE, "--root", CONTEXT);
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /READY \(fingerprint [0-9a-f]{12}\)/);
+});
+
+test("no assumptions: a filled value without a source tag fails", () => {
+  fails(ready(resign(swap(EXAMPLE, "- Columns: invoice number, customer, issue date, total, status [answer: Q1]", "- Columns: invoice number, customer, issue date, total, status"))), /Columns: no source tag/);
+  fails(ready(resign(swap(EXAMPLE, "- Formats other than CSV [stated: \"a CSV export\"]", "- Formats other than CSV"))), /Out of scope .*no source tag/);
+});
+
+test("no assumptions: a quote must be in the ask, and an answer must name a real question", () => {
+  fails(ready(resign(swap(EXAMPLE, '[stated: "so finance can pull the monthly numbers"]', '[stated: "so finance and sales can pull numbers"]'))), /Users: .*not in the Ask/);
+  fails(ready(resign(swap(EXAMPLE, "[answer: Q2]\n- Columns", "[answer: Q9]\n- Columns"))), /\[answer: Q9\] names no question/);
+});
+
+test("self-derivation: a derived fact needs a concrete, declared citation", () => {
+  fails(ready(resign(swap(EXAMPLE, "- Delimiter: semicolon [derived: README.md:9]", "- Delimiter: semicolon [derived]"))), /no citation is an assumption/);
+  fails(ready(resign(swap(EXAMPLE, "- Delimiter: semicolon [derived: README.md:9]", "- Delimiter: semicolon [derived: docs/conventions.txt:3]"))), /not under Sources checked/);
+});
+
+test("self-derivation: asking for an answer the declared context already holds fails as derivable", () => {
+  const derivable = swap(swap(QUESTIONS, "- Delimiter: semicolon [derived: README.md:9]", "- Delimiter: [blank: Q4]"),
+    "no naming rule in README.md\n",
+    "no naming rule in README.md\n- Q4 [Delimiter] Comma or semicolon? Changes the parser. — not derivable: assumed not documented\n");
+  fails(asked(derivable), /Q4: README\.md:9 already gives Delimiter; derive it/);
+});
+
+test("self-derivation: every question says where the agent looked, and sources must exist", () => {
+  fails(asked(swap(QUESTIONS, " — not derivable: no naming rule in README.md", "")), /Q3: no "not derivable" note/);
+  fails(asked(swap(QUESTIONS, "- package.json\n- README.md\n- conversation\n", "")), /Sources checked is empty/);
+  fails(asked(swap(QUESTIONS, "- conversation\n", "- conversation\n- docs/missing.txt\n")), /docs\/missing\.txt not found/);
+});
+
+test("blanks stay blank: a blank holding a value fails, and blanks block READY", () => {
+  fails(asked(swap(QUESTIONS, "- Columns: [blank: Q1]", "- Columns: id, total [blank: Q1]")), /Columns: marked blank but holds a value/);
+  fails(asked(swap(QUESTIONS, "- Columns: [blank: Q1]", "- Columns:")), /Columns: no source tag/);
+  const stillBlank = resign(swap(EXAMPLE, "- Columns: invoice number, customer, issue date, total, status [answer: Q1]", "- Columns: [blank: Q1]"));
+  fails(ready(stillBlank), /Columns: still blank; blocks sign-off/);
+  assert.deepEqual(ready(stillBlank).blanks, ["Facts: Columns"]);
+});
+
+test("question generation: every blank has a question and every question maps to a blank", () => {
+  fails(asked(swap(QUESTIONS, "- File name: [blank: Q3]", "- File name: [blank]")), /File name: blank with no question/);
+  fails(asked(QUESTIONS + "- Q4 [Colour] What colour is the button? Changes nothing. — not derivable: no style guide\n"), /Q4: field "Colour" is not in Facts \(orphan question\)/);
+});
+
+test("question generation: minimal set (no duplicates, nothing already stated)", () => {
+  fails(asked(QUESTIONS + "- Q4 [Columns] Which fields go in the file? — not derivable: none listed\n"), /Q4 and Q1 both ask about Columns/);
+  fails(asked(QUESTIONS + "- Q4 [Users] Who will use the export? — not derivable: not in README.md\n"), /Q4: asks about Users, which is already stated/);
+});
+
+test("green-check format: requirements, unchanged list, hypotheses, and runnable checks", () => {
+  fails(ready(resign(swap(EXAMPLE, "### Must not change\n- Invoice list behaviour [derived: README.md:12]\n  check: `npm test -- invoices-list.test.ts`\n", "### Must not change\n"))), /Must not change is empty/);
+  fails(ready(resign(swap(EXAMPLE, "### Working hypotheses\n", "### Notes\n"))), /missing ### Working hypotheses/);
+  fails(ready(resign(swap(EXAMPLE, "### Green means\n`npm test` passes", "### Green means\n\n### Pass\n`npm test` passes"))), /Green means is empty/);
+  fails(ready(resign(swap(EXAMPLE, '  check: `npm test -- invoices-export.test.ts -t "file name"`\n', ""))), /Requirement "The file is named.*no check: or procedure:/);
+  fails(ready(resign(swap(EXAMPLE, '  check: `npm test -- invoices-export.test.ts -t "header row"`', "  procedure: ask the owner if the header looks right"))), /judgment call/);
+  fails(ready(resign(swap(EXAMPLE, '  check: `npm test -- invoices-export.test.ts -t "header row"`', "  check: header test passes"))), /needs a command in backticks/);
+});
+
+test("scope: both In scope and Out of scope are required and tagged", () => {
+  fails(ready(resign(swap(EXAMPLE, "## Out of scope\n- Custom date ranges and all-time exports [answer: Q2]\n- Formats other than CSV [stated: \"a CSV export\"]\n", "## Out of scope\n"))), /Out of scope: needs at least one item/);
+  fails(ready(resign(swap(EXAMPLE, "## In scope\n", "## Scope\n"))), /missing section: ## in scope/);
+});
+
+test("sign-off gate: no approval means NOT READY with a nonzero exit", () => {
+  const r = cli(EXAMPLE.replace(/^Approved: .*\n/m, ""), "--root", CONTEXT);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no approval recorded/);
+  assert.match(r.stdout, /NOT READY/);
+});
+
+test("sign-off gate: any edit after approval voids it", () => {
+  const edited = swap(EXAMPLE, "- Users: finance", "- Users: finance team");
+  fails(ready(edited), /fingerprint [0-9a-f]{12} is stale/);
+  const fp = fingerprint(EXAMPLE);
+  fails(ready(EXAMPLE.replace('Approved: "approve ' + fp + '"', 'Approved: "approve 000000000000"')), /does not quote the current fingerprint/);
+});
+
+test("sign-off gate: delegated choices must be shown back, and blanks block even a matching sign-off", () => {
+  fails(ready(EXAMPLE.replace(/^Delegated shown: .*\n/m, "")), /delegated Q3 not shown back/);
+  const blank = resign(swap(EXAMPLE, "- Period: one calendar month per export [answer: Q2]", "- Period: [blank: Q2]"));
+  assert.equal(ready(blank).ok, false);
+  assert.ok(!ready(blank).problems.some((p) => /stale|no approval/.test(p)));
+});

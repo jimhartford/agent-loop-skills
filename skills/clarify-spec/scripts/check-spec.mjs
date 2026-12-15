@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// check-spec.mjs: checks a clarify-spec spec file. Node 18+, no dependencies.
+//   node check-spec.mjs [--stage questions|ready] [--root <dir>] <spec>
+//   node check-spec.mjs --fingerprint <spec>
+// Exit 0 when the spec passes the stage, 1 when it does not, 2 on bad usage.
+import { readFileSync, existsSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const TAG = /\[(stated|derived|answer|delegated|blank)(?::\s*([^\]]*))?\]/g;
+const QUESTION = /^(Q\d+)\s+\[([^\]]+)\]\s+(.+?)(?:\s+(?:—|--)\s+not derivable:\s*(.*))?$/i;
+const NOT_DETERMINISTIC = /\b(looks? (good|right|ok|fine)|ask (the )?(owner|user|engineer|human)|manual(ly)? (review|check)|eyeball|self-report|agent (says|confirms)|model (judges|decides))\b/i;
+
+const norm = (s) => s.toLowerCase().replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+const lf = (text) => text.replace(/\r\n/g, "\n");
+const tagsOf = (s) => [...s.matchAll(TAG)].map((m) => ({ kind: m[1], arg: (m[2] ?? "").trim() }));
+const untag = (s) => s.replace(TAG, "").trim();
+const short = (s) => (s.length > 50 ? s.slice(0, 47) + "..." : s);
+
+// Fingerprint covers everything above "## Sign-off", so recording the sign-off does not change it.
+export function fingerprint(text) {
+  const body = lf(text).split(/^## Sign-off\b/m)[0].trimEnd();
+  return createHash("sha256").update(body).digest("hex").slice(0, 12);
+}
+
+function split(lines, marker) {
+  const out = {};
+  let cur = null;
+  for (const line of lines) {
+    const h = marker.exec(line);
+    if (h) {
+      cur = h[1].toLowerCase().replace(/\s*\(.*\)\s*$/, "").trim();
+      out[cur] = [];
+    } else if (cur) out[cur].push(line);
+  }
+  return out;
+}
+
+function items(lines) {
+  const list = [];
+  for (const line of lines) {
+    if (/^- /.test(line)) list.push({ text: line.slice(2).trim(), extra: [] });
+    else if (/^\s+\S/.test(line) && list.length) list.at(-1).extra.push(line.trim());
+  }
+  return list;
+}
+
+export function checkSpec(text, { stage = "ready", root } = {}) {
+  const problems = [];
+  const blanks = [];
+  const delegated = new Set();
+  const S = split(lf(text).split("\n"), /^## (.+?)\s*$/);
+  const need = (name) => {
+    if (!S[name]) problems.push("missing section: ## " + name);
+    return S[name] ?? [];
+  };
+
+  const ask = norm(need("ask").map((l) => l.replace(/^>\s?/, "")).join(" "));
+  if (S.ask && !ask) problems.push("Ask is empty: paste the owner's words verbatim");
+
+  const sources = items(need("sources checked")).map((i) => untag(i.text).replace(/`/g, ""));
+  if (S["sources checked"] && !sources.length) problems.push("Sources checked is empty: gather context before asking");
+  const files = [];
+  if (root) {
+    for (const s of sources) {
+      if (s === "conversation") continue;
+      const p = join(root, s);
+      if (!existsSync(p)) problems.push("Sources checked: " + s + " not found under " + root);
+      else if (statSync(p).isFile()) files.push([s, readFileSync(p, "utf8").split(/\r?\n/)]);
+    }
+  }
+
+  const questions = new Map();
+  const seenFields = new Map();
+  const seenText = new Map();
+  for (const it of items(need("questions"))) {
+    const m = QUESTION.exec(it.text);
+    if (!m) {
+      problems.push('Questions: cannot parse "' + short(it.text) + '" (want: - Qn [Field] Question? — not derivable: where you looked)');
+      continue;
+    }
+    const [, id, field, q, note] = m;
+    if (questions.has(id)) problems.push(id + ": used twice");
+    questions.set(id, { field, q });
+    if (!note || !note.trim()) problems.push(id + ': no "not derivable" note; say where you looked before asking');
+    const f = norm(field);
+    if (seenFields.has(f)) problems.push(id + " and " + seenFields.get(f) + " both ask about " + field + "; one question per field");
+    else seenFields.set(f, id);
+    const t = norm(q);
+    if (seenText.has(t)) problems.push(id + " repeats " + seenText.get(t));
+    else seenText.set(t, id);
+    // Backstop for the gather step: a declared source that already labels this field answers it.
+    const label = f.replace(/[^a-z0-9]+/g, "[\\s_-]*");
+    const labelled = new RegExp('^\\s*(?:[-*>#]+\\s*)?"?' + label + '"?\\s*[:=]\\s*\\S', "i");
+    for (const [src, lines] of files) {
+      const n = lines.findIndex((l) => labelled.test(l));
+      if (n >= 0) problems.push(id + ": " + src + ":" + (n + 1) + " already gives " + field + "; derive it ([derived: " + src + ":" + (n + 1) + "]) instead of asking");
+    }
+  }
+
+  function checkTags(label, text, value) {
+    const ts = tagsOf(text);
+    if (!ts.length) {
+      problems.push(label + ": no source tag; an untagged value is an assumption");
+      return ts;
+    }
+    for (const t of ts) {
+      if (t.kind === "stated") {
+        const q = /^"(.+)"$/.exec(t.arg);
+        if (!q) problems.push(label + ": [stated] needs the owner's words in quotes");
+        else if (!ask.includes(norm(q[1]))) problems.push(label + ': "' + short(q[1]) + '" is not in the Ask');
+      } else if (t.kind === "derived") {
+        const src = t.arg.replace(/`/g, "").replace(/:\d+(-\d+)?$/, "");
+        if (!src) problems.push(label + ": [derived] with no citation is an assumption");
+        else if (!sources.includes(src)) problems.push(label + ": derived from " + src + ", which is not under Sources checked");
+      } else if (t.kind === "blank") {
+        blanks.push(label);
+        if (value && !/^(_+|\?|—)$/.test(value)) problems.push(label + ": marked blank but holds a value; blanks stay empty");
+        if (!questions.has(t.arg)) problems.push(label + ": blank with no question; add one, or drop the field if it cannot change the spec");
+      } else {
+        if (!questions.has(t.arg)) problems.push(label + ": [" + t.kind + ": " + t.arg + "] names no question");
+        if (t.kind === "delegated") delegated.add(t.arg);
+      }
+    }
+    if (!value && !ts.some((t) => t.kind === "blank")) problems.push(label + ": empty value; mark it [blank: Qn]");
+    return ts;
+  }
+
+  const facts = new Map();
+  for (const it of items(need("facts"))) {
+    const i = it.text.indexOf(":");
+    if (i < 1) {
+      problems.push('Facts: cannot parse "' + short(it.text) + '" (want: - Field: value [tag])');
+      continue;
+    }
+    const name = it.text.slice(0, i).trim();
+    const rest = it.text.slice(i + 1);
+    facts.set(norm(name), { name, tags: checkTags("Facts: " + name, rest, untag(rest)) });
+  }
+
+  for (const [id, q] of questions) {
+    const f = facts.get(norm(q.field));
+    if (!f) {
+      problems.push(id + ': field "' + q.field + '" is not in Facts (orphan question)');
+      continue;
+    }
+    if (!f.tags.some((t) => ["blank", "answer", "delegated"].includes(t.kind) && t.arg === id)) {
+      const known = f.tags.find((t) => t.kind === "stated" || t.kind === "derived");
+      problems.push(id + ": " + (known ? "asks about " + f.name + ", which is already " + known.kind : f.name + " does not point back to it"));
+    }
+  }
+
+  if (stage !== "questions") {
+    for (const b of blanks) problems.push(b + ": still blank; blocks sign-off");
+
+    const ac = split(need("acceptance criteria"), /^### (.+?)\s*$/);
+    const runnable = (label, it) => {
+      const c = it.extra.map((l) => /^(check|procedure):\s*(.*)$/i.exec(l)).find(Boolean);
+      if (!c || !c[2].trim()) problems.push(label + ": no check: or procedure: line");
+      else if (c[1].toLowerCase() === "check" && !/`[^`]+`/.test(c[2])) problems.push(label + ": check: needs a command in backticks");
+      else if (NOT_DETERMINISTIC.test(c[2])) problems.push(label + ": check is a judgment call, not a runnable check");
+    };
+    const list = (name, label) => {
+      if (S["acceptance criteria"] && !ac[name]) problems.push("Acceptance criteria: missing ### " + label);
+      return items(ac[name] ?? []);
+    };
+    if (S["acceptance criteria"] && !(ac["green means"] ?? []).join(" ").trim()) problems.push("Acceptance criteria: ### Green means is empty");
+    const reqs = list("requirements", "Requirements");
+    if (ac.requirements && !reqs.length) problems.push("Acceptance criteria: no requirements");
+    for (const r of reqs) {
+      const label = 'Requirement "' + short(untag(r.text)) + '"';
+      checkTags(label, r.text, untag(r.text));
+      runnable(label, r);
+    }
+    const keep = list("must not change", "Must not change");
+    if (ac["must not change"] && !keep.length) problems.push("Acceptance criteria: Must not change is empty; list behaviour that must stay the same");
+    for (const k of keep) {
+      const label = 'Must not change "' + short(untag(k.text)) + '"';
+      checkTags(label, k.text, untag(k.text));
+      runnable(label, k);
+    }
+    list("working hypotheses", "Working hypotheses");
+    if (S["acceptance criteria"] && !(ac["check location"] ?? []).join(" ").trim()) problems.push("Acceptance criteria: ### Check location is empty");
+
+    for (const [name, label] of [["in scope", "In scope"], ["out of scope", "Out of scope"]]) {
+      const its = items(need(name));
+      if (S[name] && !its.length) problems.push(label + ": needs at least one item");
+      for (const it of its) checkTags(label + ' "' + short(untag(it.text)) + '"', it.text, untag(it.text));
+    }
+
+    const so = (S["sign-off"] ?? []).join("\n");
+    const fp = fingerprint(text);
+    const f = /^Fingerprint:\s*([0-9a-f]{12})\b/im.exec(so);
+    const a = /^Approved:\s*"([^"]+)"/im.exec(so);
+    if (!S["sign-off"]) problems.push("missing section: ## sign-off");
+    if (!f) problems.push("Sign-off: no fingerprint; current is " + fp);
+    else if (f[1] !== fp) problems.push("Sign-off: fingerprint " + f[1] + " is stale (spec is now " + fp + "); show it again and get a new approval");
+    if (!a) problems.push('Sign-off: no approval recorded; waiting for "approve ' + fp + '"');
+    else if (!a[1].includes(fp)) problems.push("Sign-off: the approval does not quote the current fingerprint " + fp);
+    const shown = /^Delegated shown:\s*(.*)$/im.exec(so)?.[1] ?? "";
+    for (const d of delegated) if (!new RegExp("\\b" + d + "\\b").test(shown)) problems.push("Sign-off: delegated " + d + " not shown back (Delegated shown: " + d + " = <value>)");
+  }
+
+  return { ok: problems.length === 0, problems, blanks, fingerprint: fingerprint(text) };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const opt = (name) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args.splice(i, 2)[1] : undefined;
+  };
+  const stage = opt("--stage") ?? "ready";
+  const root = opt("--root");
+  const fpOnly = args.includes("--fingerprint");
+  const file = args.filter((a) => a !== "--fingerprint")[0];
+  if (!file || !["questions", "ready"].includes(stage)) {
+    console.error("usage: check-spec.mjs [--stage questions|ready] [--root <dir>] <spec> | --fingerprint <spec>");
+    process.exit(2);
+  }
+  const text = readFileSync(file, "utf8");
+  if (fpOnly) {
+    console.log(fingerprint(text));
+    process.exit(0);
+  }
+  const r = checkSpec(text, { stage, root });
+  for (const p of r.problems) console.log("- " + p);
+  if (r.blanks.length) console.log("Flagged blanks: " + r.blanks.join("; "));
+  console.log(r.ok ? (stage === "questions" ? "QUESTIONS OK" : "READY") + " (fingerprint " + r.fingerprint + ")" : "NOT READY: " + r.problems.length + " problem(s)");
+  process.exit(r.ok ? 0 : 1);
+}
