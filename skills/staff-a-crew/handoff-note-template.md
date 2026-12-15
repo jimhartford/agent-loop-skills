@@ -14,6 +14,8 @@ State for the **board**, not the chat transcript. Receiving agent should not re-
 **Decisions:** <already settled—do not reopen>
 **Open questions:** <blockers only>
 **Receipts:** <verify output, checklist pass/fail, explicit skips>
+**Artifact version:** <exact version checked and sent for approval>
+**Caveats:** <unresolved limitations the reviewer should know>
 **Next gate:** <checker | human approval | deploy | none>
 ```
 

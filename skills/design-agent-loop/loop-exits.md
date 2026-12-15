@@ -13,4 +13,4 @@
 
 **Non-green exits:** route to a **named owner** (human role, ops bot, ticket) with **PROGRESS / state file attached**—not a chat-only “I stopped.”
 
-Graph note: green nodes freeze; downstream starts only on real dependencies.
+Graph note: green nodes freeze; downstream starts only on real dependencies. If a later check invalidates an input, rerun that node and only the downstream artifacts that depended on it; keep unrelated passed work frozen.

@@ -16,4 +16,5 @@ Platform-neutral. Hooks / session-start injections are one way to load context (
 | Two agents answer the same request | **One owner per job/stage**; everyone else stays silent |
 | Specialists message the human directly | **One front door**; specialists report to it and post on the board |
 | Approval requests arrive piecemeal all day | Front door **batches approvals** into one list (`../staff-a-crew/operating-guardrails.md`) |
+| Failure cause unclear, or agent asked what it remembers | Reconstruct the run from its **trace**: contract loaded, input artifacts and versions, action requested vs actually executed, evidence for each transition, why it stopped. Find the layer that owns the broken invariant (harness, loop, graph) before changing the prompt |
 | Crew keeps growing | **Smallest crew** rule; retire idle seats nobody would miss at periodic review |

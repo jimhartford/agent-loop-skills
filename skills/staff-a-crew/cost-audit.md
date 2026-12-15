@@ -13,6 +13,8 @@ Do not share raw exports publicly—they often contain account identifiers.
 Ask: what % of tokens look like context/history vs net new work?
 Tag top 3 agents or routines by wake-up count.
 
+Judge cost **per accepted result**, not per model call: a cheaper model that needs several failed retries can cost more overall.
+
 ## 3. Routine review
 For each scheduled job:
 - Runs per week
