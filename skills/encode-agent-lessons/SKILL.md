@@ -27,7 +27,7 @@ Repeated chat corrections (the **second** time the same correction is needed, en
 
 **Mechanics:** lint + CI, or API that blocks the wrong path.
 
-**Ablate:** `ablation-workflow.md`; rules bankruptcy if stale.
+**Ablate:** `ablation-workflow.md`; rules bankruptcy: prune after model changes.
 
 ## Return
 
