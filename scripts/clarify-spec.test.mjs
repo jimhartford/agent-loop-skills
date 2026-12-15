@@ -7,7 +7,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkSpec, fingerprint, missingPaths } from "../skills/clarify-spec/scripts/check-spec.mjs";
+import { checkSpec, fingerprint, missingPaths, runChecks, invokesCheckSpec, DEFAULT_CHECK_TIMEOUT_MS } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(root, "skills/clarify-spec/scripts/check-spec.mjs");
@@ -196,4 +196,28 @@ test("--run: every check runs from the root and fails closed on a missing path o
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /exit 127 \(command not found\)/);
   assert.equal(cli(passing, "--run").status, 2, "--run needs --root");
+});
+
+test("check-spec self-call: a check that invokes check-spec fails at READY and under --run", () => {
+  assert.ok(invokesCheckSpec("node skills/clarify-spec/scripts/check-spec.mjs --run"));
+  const self = resign(allChecks(EXAMPLE, "node check-spec.mjs --run --root . spec.md"));
+  fails(ready(self), /must not invoke check-spec/);
+  const dir = runRoot({ "ok.mjs": "process.exit(0)" });
+  const r = cli(resign(swap(allChecks(EXAMPLE, "node ok.mjs"), "`node ok.mjs`", "`node check-spec.mjs --run . spec.md`")), "--run", "--root", dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /not run: check must not invoke check-spec/);
+  const blocked = runChecks([{ label: "t", cmd: "node check-spec.mjs --run" }], dir)[0];
+  assert.equal(blocked.ok, false);
+  assert.match(blocked.result, /self-call hangs/);
+});
+
+test("per-check timeout: each check gets its own limit; overrun fails that check only", () => {
+  const dir = runRoot({ "slow.mjs": "setTimeout(() => {}, 60000)" });
+  const slow = resign(allChecks(EXAMPLE, "node slow.mjs"));
+  const t0 = Date.now();
+  const r = cli(slow, "--run", "--root", dir, "--timeout", "1");
+  assert.ok(Date.now() - t0 < 15000, "should not wait for all checks serially at one global cap");
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /timed out/);
+  assert.equal(DEFAULT_CHECK_TIMEOUT_MS, 120_000);
 });
