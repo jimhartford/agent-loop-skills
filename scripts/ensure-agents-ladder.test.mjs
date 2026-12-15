@@ -21,11 +21,12 @@ const block = expectedBlock();
 // Second run is a no-op: same bytes, and the file is not rewritten (mtime kept).
 function assertIdempotent(dir) {
   const before = agents(dir);
-  const past = new Date(Date.now() - 60_000);
+  const past = new Date(Math.floor(Date.now() / 1000) * 1000 - 60_000);
   utimesSync(join(dir, "AGENTS.md"), past, past);
+  const stamped = statSync(join(dir, "AGENTS.md")).mtimeMs;
   assert.equal(sync(dir).changed, false);
   assert.equal(agents(dir), before);
-  assert.equal(statSync(join(dir, "AGENTS.md")).mtimeMs, past.getTime());
+  assert.equal(statSync(join(dir, "AGENTS.md")).mtimeMs, stamped);
 }
 
 test("missing AGENTS.md is created with the block", () => {
