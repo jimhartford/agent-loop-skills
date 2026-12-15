@@ -18,6 +18,8 @@ description: >-
 
 **First use:** if the project's root `AGENTS.md` lacks a current kata ladder block, run `scripts/ensure-agents-ladder.mjs` from this skill (or `/sync-ladder`); rules in `agents-ladder-sync.md`.
 
+**Vague task:** if nobody has written down what done means, run **`clarify-spec`** first; its acceptance criteria become the green check.
+
 0. **Symptom → missing piece** (`symptom-diagnostic.md`) when the loop “feels wrong” but levels are unclear.
 1. **Symptom → ladder** (`engineering-ladder.md`). Fix current level before climbing.
 2. **Known-good start** — bring the app/workspace to a **working baseline** first (`verification-path-template.md`). If start fails, **that fix is the only job** this run.

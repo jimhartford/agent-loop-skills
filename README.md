@@ -6,10 +6,11 @@ Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md)
 
 Public evidence that autonomous loops improve outcomes is still thin: an analysis of 217 public “loop” repositories reported no systematic evidence yet, and most lacked verifiers, stop rules, durable state, or cost records ([@iiiichigo_chan](https://x.com/iiiichigo_chan/status/2118397992239571196)). This plugin focuses on making loops **safe and checkable** anyway.
 
-## Skills (7)
+## Skills (8)
 
 | Skill | Focus |
 | --- | --- |
+| `clarify-spec` | Vague ask to signed spec: derive from context first, ask only what is unknown, no guesses, green-check acceptance |
 | `design-agent-loop` | Ladder, green checks, verification paths, feedback, gates, autonomy |
 | `staff-a-crew` | Smallest crew, board, checker, cost, guardrails |
 | `write-agent-skill` | Repeatable SKILL.md methods |
@@ -18,7 +19,7 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `create-bot-from-spec` | Bot spec to bot, only after the owner approves the exact spec |
 | `run-autonomous-loop` | Self-proposed triggers, decisions, and learned rules inside hard budgets, human gates, and drift checks |
 
-Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, `/review-loop` (→ `review-agent-systems`) and `/sync-ladder` commands where the tool supports plugin commands, and session-start hooks that keep the ladder in your project's `AGENTS.md` (see [Install](#install)).
+Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, `/review-loop` (→ `review-agent-systems`) and `/sync-ladder` commands where the tool supports plugin commands, a dependency-free spec checker (`skills/clarify-spec/scripts/check-spec.mjs`), and session-start hooks that keep the ladder in your project's `AGENTS.md` (see [Install](#install)).
 
 Tools that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
@@ -30,6 +31,7 @@ The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin a
 
 ## When to use which skill
 
+- A vague ask: `clarify-spec` (start here when the request is a sentence or two and nobody has written down what done means).
 - Project kickoff: `design-agent-loop` (start here when you're designing how the agent will work and check itself).
 - Staffing subagents: `staff-a-crew` (start here when one agent should split work across a crew).
 - A repeated pattern appears: `write-agent-skill` (start here when you keep doing the same workflow by hand).
@@ -44,7 +46,7 @@ For a worked example, see [USAGE.md](./USAGE.md).
 
 Install the whole set: skills point at each other's helper files (`../<skill>/file.md`), so a skill installed on its own loses those links.
 
-"Tested" means installed with that tool's CLI on Linux on 2026-12-15 and every kata skill of that release showed up in its plugin or skill list. Current releases ship 7 skills. Nothing was run inside a signed-in agent session.
+"Tested" means installed with that tool's CLI on Linux on 2026-12-15 and every kata skill of that release showed up in its plugin or skill list. Current releases ship 8 skills. Nothing was run inside a signed-in agent session.
 
 | Tool | Install | Status |
 | --- | --- | --- |
@@ -82,7 +84,7 @@ hooks/hooks.json                     SessionStart ladder sync (Claude Code, Gemi
 hooks/cursor-hooks.json              sessionStart ladder sync (Cursor, via .cursor-plugin/plugin.json)
 scripts/sync-adapters.mjs            regenerates the rule, AGENTS.md, and manifest versions
 scripts/validate-plugin.mjs          checks skills, refs, and every manifest
-scripts/*.test.mjs                   node:test suite for the ladder sync (part of npm run validate)
+scripts/*.test.mjs                   node:test suites for the ladder sync and spec checker (part of npm run validate)
 ```
 
 ## Contributing

@@ -32,4 +32,4 @@ You are not the agent; you are (or replace) parts of the system around it. Climb
 
 **Human placement:** spend attention where undo is expensive or impossible; automate or gate everything else.
 
-For workflows, open the matching kata skill (`design-agent-loop`, `staff-a-crew`, `write-agent-skill`, `review-agent-systems`, `encode-agent-lessons`, `create-bot-from-spec`, `run-autonomous-loop`) instead of improvising.
+For workflows, open the matching kata skill (`clarify-spec`, `design-agent-loop`, `staff-a-crew`, `write-agent-skill`, `review-agent-systems`, `encode-agent-lessons`, `create-bot-from-spec`, `run-autonomous-loop`) instead of improvising.

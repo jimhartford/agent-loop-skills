@@ -24,6 +24,7 @@ Paraphrased attributions only—no article text in this repo.
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-14 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-14 | Complementary course-style agent skills |
 | Run an autonomous loop (original synthesis, `run-autonomous-loop`) | Jim Hartford / kata | n/a (not from a specific article) | Added 2026-12-15 | Original synthesis building on kata's existing loop and cost-guide content (v1.6.6): self-proposed triggers with a reviewable registry, retry/escalate/stop decisions, learned rules graduating after N clean runs, harness budget, human gates on irreversible steps, drift check |
+| Clarify a spec (original synthesis, `clarify-spec`) | Jim Hartford / kata | n/a (not from a specific article) | Added 2026-12-15 | Original synthesis building on kata's green-check template and create-bot-from-spec's flagged blanks and fingerprint approval (v1.8.0): self-derive from repo, code, docs, and conversation before asking; zero assumptions with source tags on every value; minimal questions tied to blank fields; green-check acceptance; in/out of scope; fingerprint sign-off; dependency-free spec checker |
 
 **Standing rules:** reload every run (rules/skills/description)—not chat memory alone (@fleyta88 vs @m4lkxx).
 

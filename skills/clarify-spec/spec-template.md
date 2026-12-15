@@ -1,0 +1,63 @@
+# Spec template
+
+One spec per ask, kept as a markdown file. Section names and line formats are what `scripts/check-spec.mjs` reads; `example-spec.md` is a filled, signed copy. Tags are listed in `SKILL.md` (Source tags).
+
+```markdown
+# Spec: <short title>
+
+## Ask
+> <the owner's exact words, unedited>
+
+## Sources checked
+- <path checked, relative to the repo root, found something or not>
+- conversation
+
+## Facts
+- <Field>: <value> [stated: "<owner's words>"]
+- <Field>: <value> [derived: <path>:<line>]
+- <Field>: <value> [answer: Q1]
+- <Field>: <value chosen by the agent> [delegated: Q2]
+- <Field>: [blank: Q3]
+
+## Questions
+- Q1 [<Field>] <question>? <what the answer changes>. — not derivable: <where you looked>
+
+## Acceptance criteria (green-check)
+
+### Green means
+<one condition a script or CI can verify>
+
+### Requirements
+- <what must be true> [<tag>]
+  check: <command in backticks>
+- <what must be true> [<tag>]
+  procedure: <deterministic steps with an expected output>
+
+### Must not change
+- <behaviour that stays the same> [<tag>]
+  check: <command in backticks>
+
+### Working hypotheses
+- <how the agent expects to get there; may change without asking>
+
+### Check location
+<CI job or script path outside the build agent's write scope>
+
+## In scope
+- <item> [<tag>]
+
+## Out of scope
+- <item> [<tag>]
+
+## Sign-off
+Fingerprint: <12 hex from check-spec.mjs --fingerprint>
+Delegated shown: <Qn = value, ...>
+Approved: "<owner's words, quoting the fingerprint>" (owner, this conversation)
+```
+
+## Notes
+
+- **Blanks are flagged in place.** A `[blank: Qn]` field has no value; the checker lists every one as a flagged blank, and any blank blocks the ready stage.
+- **Requirements and scope items need tags too.** Point to the fact they come from with the same tag.
+- **Hypotheses need no tag or check.** They are the agent's plan, not the owner's requirements. If a hypothesis turns out to change a requirement, ask the owner.
+- **Sign-off sits outside the fingerprint**, so recording it does not change what was approved. Editing anything above it does.
