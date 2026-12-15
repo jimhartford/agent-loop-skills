@@ -49,7 +49,7 @@ description: >-
 | `loop-exits.md` | Stop conditions |
 | `PROGRESS-template.md` | Disk memory; idempotent reruns |
 | `memory-layout.md` | Per-repo `.kata/` memory, cross-repo note, commit vs ignore |
-| `scripts/check-kata-memory.mjs` | Gate on `.kata/`: stamps, stale progress, evidence that resolves, newest acceptance report (`loop-exits.md`) |
+| `scripts/check-kata-memory.mjs` | Gate on `.kata/`: stamps, stale progress, evidence that resolves; `--done` committed record; `--acceptance` newest acceptance report (`loop-exits.md`) |
 | `scripts/collect-run-record.mjs` | Mistakes list from the run log, git, and CI; `--exec` logs a failing command as it happens |
 | `autonomy-rungs.md` | Investigate → draft → approve → auto |
 | `symptom-diagnostic.md` | Symptom → missing harness piece |

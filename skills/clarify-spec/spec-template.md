@@ -33,6 +33,13 @@ repo: <owner/name> @ <commit> · source: conversation · checked: <date>
   check: <command in backticks>
 - <what must be true> [<tag>]
   procedure: <deterministic steps with an expected output>
+- <what must be true, with nothing a user can see> [<tag>]
+  check: <command in backticks>
+  play: none — <why a user cannot see it>
+
+### Test affordances (optional)
+- <test-build-only setup that starts the checker in a hard-to-reach state, e.g. ?level=3> [<tag>]
+  check: <command proving it is absent from the production build>
 
 ### Must not change
 - <behaviour that stays the same> [<tag>]
@@ -60,5 +67,6 @@ Approved: "<owner's words, quoting the fingerprint>" (owner; conversation, or li
 
 - **Blanks are flagged in place.** A `[blank: Qn]` field has no value; the checker lists every one as a flagged blank, and any blank blocks the ready stage.
 - **Requirements and scope items need tags too.** Point to the fact they come from with the same tag.
+- **One requirement per user-visible behaviour.** The acceptance checker verifies each requirement by play (`../design-agent-loop/acceptance-check-template.md`); a behaviour mentioned only in Facts or scope is never checked. Mark a requirement `play: none` only when a user cannot see it (build, unit tests, a storage key).
 - **Hypotheses need no tag or check.** They are the agent's plan, not the owner's requirements. If a hypothesis turns out to change a requirement, ask the owner.
 - **Sign-off sits outside the fingerprint**, so recording it does not change what was approved. Editing anything above it does.

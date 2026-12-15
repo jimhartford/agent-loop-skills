@@ -246,17 +246,28 @@ test("existence-only: a requirement whose check only tests that a path exists fa
   assert.deepEqual(ready(resign(swap(EXAMPLE, keep, "  check: `test ! -f vendor.lock`\n"))).problems, []);
 });
 
-test("--run logs each failed check to .kata/run-log.jsonl so the run record sees it", () => {
+test("--run logs each failed check and a summary row to .kata/run-log.jsonl", () => {
   const dir = mkdtempSync(join(tmpdir(), "kata-run-"));
   mkdirSync(join(dir, ".kata"));
   const ran = runChecks([{ label: "a", cmd: "exit 3" }, { label: "b", cmd: "true" }], dir);
-  assert.equal(logFailures(dir, ran), 1);
+  assert.equal(logFailures(dir, ran, new Date(), "s.md"), 1);
+  logFailures(dir, [{ cmd: "true", ok: true }], new Date(), "s.md");
   const rows = readFileSync(join(dir, ".kata/run-log.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.deepEqual(rows.map((r) => [r.cmd, r.exit, r.source]), [["exit 3", 3, "check-spec"]]);
+  assert.deepEqual(rows.map((r) => [r.cmd, r.exit, r.source]), [["exit 3", 3, "check-spec"], ["check-spec --run s.md", 1, "check-spec"], ["check-spec --run s.md", 0, "check-spec"]]);
   assert.equal(logFailures(mkdtempSync(join(tmpdir(), "kata-run-")), ran), 0, "no .kata/ means nothing is written");
 });
 
 test("the documented default timeout matches the script", () => {
   const doc = readFileSync(join(root, "skills/clarify-spec/SKILL.md"), "utf8");
   assert.match(doc, new RegExp("default " + DEFAULT_CHECK_TIMEOUT_MS / 1000 + "\\b"));
+});
+
+test("play: none needs a reason, and test affordances need a tag and a check that they are off in production", () => {
+  const hdr = '  check: `npm test -- invoices-export.test.ts -t "header row"`';
+  fails(ready(resign(swap(EXAMPLE, hdr, hdr + "\n  play: maybe"))), /play: takes only none plus the reason/);
+  assert.deepEqual(ready(resign(swap(EXAMPLE, hdr, hdr + "\n  play: none — export format only, not on screen"))).problems, []);
+  const aff = "### Test affordances\n- ?month=YYYY-MM preselects a month in the test build [derived: README.md:9]\n";
+  fails(ready(resign(swap(EXAMPLE, "### Working hypotheses\n", aff + "\n### Working hypotheses\n"))), /Test affordance .*no check: or procedure:/);
+  const ok = aff + '  check: `npm test -- invoices-export.test.ts -t "no month param in prod"`\n';
+  assert.deepEqual(ready(resign(swap(EXAMPLE, "### Working hypotheses\n", ok + "\n### Working hypotheses\n"))).problems, []);
 });

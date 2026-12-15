@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // check-kata-memory.mjs: checks the provenance stamp on a repo's .kata/ memory. Node 18+, no dependencies.
-//   node check-kata-memory.mjs [--root <repo>] [--acceptance]
+//   node check-kata-memory.mjs [--root <repo>] [--done] [--acceptance]
 // The stamp format is defined in ../memory-layout.md (Provenance on every entry). Each .md file under
 // <root>/.kata/ needs a stamp; in run-memory*.md, every "## " entry needs its own. With git, a stamp's
 // commit must exist, and a progress*.md file is stale when code outside .kata/ was committed after it.
 // Pass/fail claims in progress and run memory must cite evidence that resolves: a URL, a commit in this repo,
 // or an output file that exists and is not gitignored. The latest .kata/acceptance/round-<n>.md must check the
-// current code and spec and report zero defects; --acceptance also fails when there is no such report.
+// current code and spec, report zero defects, and mark every spec requirement verified with evidence
+// committed in the repo. --done (at the final exit) needs progress and .kata/run-log.jsonl committed;
+// --acceptance (user-facing work) implies --done and also fails when there is no acceptance report.
 // Exit 0 when every entry passes, 1 when one does not, 2 on bad usage.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -83,6 +85,31 @@ export function specFingerprint(text) {
   return createHash("sha256").update(body).digest("hex").slice(0, 12);
 }
 
+const norm = (s) => s.toLowerCase().replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
+const untag = (s) => s.replace(/\[(?:stated|derived|answer|delegated|blank)(?::[^\]]*)?\]/g, "").trim();
+const tableRows = (body) =>
+  body
+    .split("\n")
+    .filter((l) => /^\s*\|/.test(l))
+    .slice(2)
+    .map((l) => l.split("|").slice(1, -1).map((c) => c.trim()))
+    .filter((cells) => cells.some((c) => c && !/^\.\.\.$|^—$|^-$/.test(c)));
+const tracked = (root, p) => git(root, "ls-files", "--error-unmatch", "--", p).status === 0;
+const shallowHint = (root) =>
+  git(root, "rev-parse", "--is-shallow-repository").stdout.trim() === "true" ? " (this is a shallow clone: fetch full history, e.g. actions/checkout with fetch-depth: 0)" : "";
+
+// Requirements of a signed spec, minus those the signed spec marks "play: none" (not something a user can see).
+export function playableRequirements(specText) {
+  const ac = /^## Acceptance criteria[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(specText)?.[1] ?? "";
+  const req = /^### Requirements[^\n]*\n([\s\S]*?)(?=^###? |(?![\s\S]))/m.exec(ac)?.[1] ?? "";
+  const list = [];
+  for (const line of req.split("\n")) {
+    if (/^- /.test(line)) list.push({ text: untag(line.slice(2)), play: true });
+    else if (/^\s+play:\s*none\b/i.test(line) && list.length) list.at(-1).play = false;
+  }
+  return list.filter((r) => r.play).map((r) => r.text);
+}
+
 const section = (text, name) => (new RegExp("^## " + name + "\\b[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m").exec(text) ?? [])[1] ?? "";
 
 // Problems with a fresh checker's report (acceptance-check-template.md): current spec, zero defects, verdict.
@@ -91,19 +118,48 @@ export function acceptanceProblems(where, text, root) {
   const spec = section(text, "Spec");
   const path = /([\w./-]+\.md)\b/.exec(spec)?.[1];
   const fp = /\b([0-9a-f]{12})\b/.exec(spec)?.[1];
+  let specText = null;
   if (!path || !fp) problems.push(where + ": ## Spec needs the spec path and its 12-hex fingerprint");
-  else if (root && existsSync(resolve(root, path)) && specFingerprint(readFileSync(resolve(root, path), "utf8")) !== fp) {
-    problems.push(where + ": checked spec fingerprint " + fp + " is not the current " + path + "; run a new checker");
+  else if (root && !existsSync(resolve(root, path))) problems.push(where + ": spec " + path + " does not exist");
+  else if (root) {
+    specText = readFileSync(resolve(root, path), "utf8");
+    if (specFingerprint(specText) !== fp) problems.push(where + ": checked spec fingerprint " + fp + " is not the current " + path + "; run a new checker");
   }
-  const rows = section(text, "Escaped defects")
-    .split("\n")
-    .filter((l) => /^\s*\|/.test(l))
-    .slice(2)
-    .filter((l) => l.split("|").slice(1, -1).some((c) => c.trim() && !/^\.\.\.$|^—$|^-$/.test(c.trim())));
+  const rows = tableRows(section(text, "Escaped defects"));
   if (rows.length) problems.push(where + ": " + rows.length + " escaped defect(s) open; fix, rebuild, and run a new fresh checker");
   const verdict = section(text, "Verdict");
   if (!/^\s*- \[x\] No open escaped defects/im.test(verdict) || /^\s*- \[x\] Open escaped defects/im.test(verdict)) {
     problems.push(where + ': ## Verdict does not check "No open escaped defects"');
+  }
+  // Every playable requirement is verified in this round, on this commit, with evidence committed in the repo.
+  const criteria = tableRows(section(text, "Criteria"));
+  const hasGit = root && git(root, "rev-parse", "--is-inside-work-tree").stdout.trim() === "true";
+  const affordances = norm(/^### Test affordances[^\n]*\n([\s\S]*?)(?=^###? |(?![\s\S]))/m.exec(specText ?? "")?.[1] ?? "");
+  for (const req of specText ? playableRequirements(specText) : []) {
+    const n = norm(req);
+    const row = criteria.find(([c = ""]) => {
+      const k = norm(c).replace(/\.\.\.$/, "");
+      return k && (k === n || (k.length >= 20 && n.startsWith(k)) || (n.length >= 20 && k.startsWith(n)));
+    });
+    const label = where + ': criterion "' + req.slice(0, 50) + '"';
+    if (!row) {
+      problems.push(label + " has no row in ## Criteria (every spec requirement, or play: none in the signed spec)");
+      continue;
+    }
+    const [, status = "", evidence = ""] = row;
+    if (!/^verified\b/i.test(status)) {
+      problems.push(label + " is not verified in this round (" + (status || "no status") + ")");
+      continue;
+    }
+    const via = /\bvia\s+(.+)$/i.exec(status)?.[1];
+    if (via && !affordances.includes(norm(via))) problems.push(label + ": affordance " + via + " is not listed under ### Test affordances in the spec");
+    const files = (evidence.match(/[\w./-]+\.[A-Za-z0-9]{1,5}\b/g) ?? []).filter((f) => !/^https?:/.test(f));
+    if (!files.length) problems.push(label + ": no evidence file");
+    for (const f of files) {
+      if (!root) continue;
+      if (!existsSync(resolve(root, f))) problems.push(label + ": evidence " + f + " does not exist under the repo root");
+      else if (hasGit && !tracked(root, f)) problems.push(label + ": evidence " + f + " is not committed");
+    }
   }
   return problems;
 }
@@ -115,7 +171,7 @@ function entries(name, text) {
   return parts.map((p) => ({ label: ' "' + p.split("\n")[0].slice(3, 60).trim() + '"', text: p }));
 }
 
-export function checkMemory(root, { acceptance = false } = {}) {
+export function checkMemory(root, { acceptance = false, done = acceptance } = {}) {
   const problems = [];
   const dir = join(root, ".kata");
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return { ok: false, problems: ["no .kata/ folder under " + root], checked: 0 };
@@ -128,6 +184,15 @@ export function checkMemory(root, { acceptance = false } = {}) {
     .filter(([, k]) => k)
     .sort((a, b) => Number(a[1]) - Number(b[1]));
   const latest = rounds.at(-1)?.[0];
+  if (done && hasGit) {
+    // The run's record is evidence too: progress and the command log are committed at the end.
+    const progress = mdFiles(dir).map((f) => relative(root, f).split("\\").join("/")).filter((n) => /^\.kata\/progress[^/]*\.md$/.test(n));
+    if (!progress.length) problems.push("no .kata/progress.md at done (PROGRESS-template.md)");
+    for (const p of [...progress, ".kata/run-log.jsonl"]) {
+      if (!existsSync(join(root, p))) problems.push(p + " missing at done (run checks with collect-run-record.mjs --exec or check-spec.mjs --run)");
+      else if (!tracked(root, p)) problems.push(p + " is not committed" + (git(root, "check-ignore", "-q", p).status === 0 ? " (it is gitignored; memory-layout.md)" : ""));
+    }
+  }
   if (acceptance && !latest) problems.push("no .kata/acceptance/round-<n>.md from a fresh-context checker (acceptance-check-template.md)");
   if (latest) problems.push(...acceptanceProblems(".kata/" + latest, readFileSync(join(dir, latest), "utf8"), root));
   for (const file of mdFiles(dir).sort()) {
@@ -145,7 +210,7 @@ export function checkMemory(root, { acceptance = false } = {}) {
       const sha = m[2];
       if (!hasGit) continue;
       if (git(root, "cat-file", "-e", sha + "^{commit}").status !== 0) {
-        problems.push(where + ": stamp commit " + sha + " is not in this repo");
+        problems.push(where + ": stamp commit " + sha + " is not in this repo" + shallowHint(root));
         continue;
       }
       if (/^progress/.test(name.split("/").pop()) || name === latest) {
@@ -162,13 +227,15 @@ export function checkMemory(root, { acceptance = false } = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const acceptance = args.includes("--acceptance");
+  const done = acceptance || args.includes("--done");
+  const flags = args.filter((a) => a === "--acceptance" || a === "--done").length;
   const i = args.indexOf("--root");
   const root = i >= 0 ? args[i + 1] : git(process.cwd(), "rev-parse", "--show-toplevel").stdout.trim() || process.cwd();
-  if ((i >= 0 && (!root || root.startsWith("--"))) || args.length !== (i >= 0 ? 2 : 0) + (acceptance ? 1 : 0)) {
-    console.error("usage: check-kata-memory.mjs [--root <repo>] [--acceptance]");
+  if ((i >= 0 && (!root || root.startsWith("--"))) || args.length !== (i >= 0 ? 2 : 0) + flags) {
+    console.error("usage: check-kata-memory.mjs [--root <repo>] [--done] [--acceptance]");
     process.exit(2);
   }
-  const r = checkMemory(resolve(root), { acceptance });
+  const r = checkMemory(resolve(root), { acceptance, done });
   for (const p of r.problems) console.log("- " + p);
   console.log(r.ok ? "MEMORY OK (" + r.checked + " entries)" : "MEMORY NOT OK: " + r.problems.length + " problem(s)");
   process.exit(r.ok ? 0 : 1);

@@ -2,7 +2,7 @@
 // collect-run-record.mjs: markdown bullets from the run log, git, and gh since a timestamp, for run-memory mistakes. Node 18+, no deps.
 //   node collect-run-record.mjs [--root <repo>] [--since <iso>]
 //   node collect-run-record.mjs [--root <repo>] --exec -- <command> [args...]
-// --exec runs the command, appends a non-zero exit to <repo>/.kata/run-log.jsonl at once, and exits with its code.
+// --exec runs the command, appends its exit to <repo>/.kata/run-log.jsonl at once, and exits with its code.
 import { existsSync, readFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -15,11 +15,12 @@ export function appendRunLog(root, entry, now = new Date()) {
   appendFileSync(join(root, ".kata/run-log.jsonl"), JSON.stringify({ ts: now.toISOString(), ...entry }) + "\n");
 }
 
-// Runs cmd from root; logs a failure (non-zero exit, signal, or spawn error) before returning its exit code.
+// Runs cmd from root and logs it (exit code, signal, or spawn error) before returning its exit code;
+// the committed log is the run's command record, and collectRunRecord lists only the failures.
 export function execLogged(root, cmd, args = []) {
   const r = spawnSync(cmd, args, { cwd: root, stdio: "inherit" });
   const exit = r.error ? (r.error.code === "ENOENT" ? 127 : 1) : r.status ?? 1;
-  if (exit !== 0) appendRunLog(root, { cmd: [cmd, ...args].join(" "), exit: r.signal ? r.signal : exit });
+  appendRunLog(root, { cmd: [cmd, ...args].join(" "), exit: r.signal ? r.signal : exit });
   return exit;
 }
 
