@@ -32,6 +32,8 @@ Where standing rules belong: see `../encode-agent-lessons/lesson-encoding-order.
 
 Run once → `skill-outline-template.md` → dry-run rehearsal → then `staff-a-crew` automation.
 
+If the steps came from a demonstration or screen recording instead of a written run, treat the drafted skill as a draft: add the decision rules, failure handling, and approval points the recording cannot show, and keep secrets out of the demonstration.
+
 Keep SKILL.md short; templates alongside. `name` matches folder (kebab-case).
 
 ## Return
