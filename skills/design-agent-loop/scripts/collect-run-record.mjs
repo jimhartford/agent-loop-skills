@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // collect-run-record.mjs: markdown bullets from git/gh since a timestamp for run-memory mistakes. Node 18+, no deps.
 //   node collect-run-record.mjs [--root <repo>] [--since <iso>]
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -10,6 +10,18 @@ const git = (root, ...args) => spawnSync("git", ["-C", root, ...args], { encodin
 
 export function collectRunRecord(root, { since } = {}) {
   const lines = [];
+  const runLog = join(root, ".kata/run-log.jsonl");
+  if (existsSync(runLog)) {
+    for (const row of readFileSync(runLog, "utf8").split("\n").filter(Boolean)) {
+      try {
+        const e = JSON.parse(row);
+        if (e.exit && e.exit !== 0) lines.push("- Local check failed: `" + (e.cmd || "?") + "` exit " + e.exit + (e.ts ? " @ " + e.ts : ""));
+      } catch {
+        lines.push("- Local run-log (unparseable): `" + row.slice(0, 120) + "`");
+      }
+    }
+  }
+
   const hasGit = git(root, "rev-parse", "--is-inside-work-tree").stdout.trim() === "true";
   if (!hasGit) {
     lines.push("- _(git not available; skipped revert / commit history)_");

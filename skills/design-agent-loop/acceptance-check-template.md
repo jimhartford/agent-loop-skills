@@ -1,8 +1,8 @@
 # Independent acceptance check (user-facing work)
 
-After green, a **fresh agent or reviewer who did not write the code** gets only the **signed spec** and the **built artifact**. They play the spec's done criteria through **real user input** only—a black-box check; they do not read the builder's tests.
+After green, the **builder's loop** runs its own checker. Independence means a **fresh context, not a different system**: a new subagent or session, or a separate CI job, that gets only the **signed spec** and the **built artifact**—no source, no builder tests, no builder transcript—and plays the spec's done criteria through **real user input** (black-box). Each round also adds a short, timeboxed exploratory pass beyond those criteria (crashes, stuck states, glitches, dead input, edge inputs, other viewport sizes); log anything a user would call broken in the same table with **unspecified** in the Spec column—fix in the same loop, or flag the owner if the fix would change scope, cost, or legal exposure.
 
-The checker must **not** be the author (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
+The checker writes the escaped-defects table below (spec-backed and unspecified). The builder logs each defect, fixes it, rebuilds, and starts a **new** fresh checker; repeat until a checker reports **zero open defects of either kind**. Record each round's verdict and evidence. The builder must **not** edit the checker's findings or judge pass/fail itself. Escalate to the owner only on kata's normal loop exits (`loop-exits.md`: budget, same failure twice, stall, gate block, blocked, scope). The checker must **not** be the author's context (same rule as a delegate never approving work it authored; `../create-bot-from-spec/SKILL.md`).
 
 ```markdown
 ## Artifact
@@ -16,9 +16,9 @@ The checker must **not** be the author (same rule as a delegate never approving 
 2. ...
 
 ## Escaped defects
-| What failed | Check that should have caught it | Evidence |
-| --- | --- | --- |
-| ... | ... | screenshot / CI / recording |
+| What failed | Spec (criterion or **unspecified**) | Check that should have caught it | Evidence |
+| --- | --- | --- | --- |
+| ... | ... | ... | screenshot / CI / recording |
 
 ## Verdict
 - [ ] No open escaped defects → run may complete

@@ -74,12 +74,24 @@ test("no .kata folder fails closed; outside git only the stamp shape is checked"
   assert.deepEqual(checkMemory(dir).problems, []);
 });
 
-test("a bare pass/ok/green claim without evidence link, SHA, or output file fails", () => {
+test("a result claim without evidence link, SHA, or output file fails in progress only", () => {
   const { dir, sha } = repo();
-  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n- Last check: pass\n");
-  fails(checkMemory(dir), /status claims pass\/ok\/green without evidence/);
-  assert.deepEqual(evidenceProblems("t", "- Result: green (evidence: https://ci/run/1)"), []);
-  assert.ok(evidenceProblems("t", "- Last check: ok").length);
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n- tests: pass\n");
+  fails(checkMemory(dir), /result claim without evidence/);
+  assert.deepEqual(evidenceProblems("t", "- tests: pass @ abcdef0"), []);
+  assert.deepEqual(evidenceProblems("t", "- tests: pass (https://ci/run/1)"), []);
+  assert.ok(evidenceProblems("t", "- tests: pass").length);
+});
+
+test('specs may say "green check" without an evidence link', () => {
+  const { dir, sha } = repo();
+  put(dir, ".kata/specs/app.md", "# Spec\n" + stamp(sha) + "\nAcceptance uses the green check template.\n");
+  put(dir, ".kata/progress.md", "# Progress\n" + stamp(sha) + "\n");
+  assert.deepEqual(checkMemory(dir).problems, []);
+});
+
+test("markdown headings with pass/green are not result claims", () => {
+  assert.equal(evidenceProblems("t", "## Green means: pass").length, 0);
 });
 
 test("citing gitignored progress as evidence fails when the file is ignored or uncommitted", () => {
