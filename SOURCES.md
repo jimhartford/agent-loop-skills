@@ -23,6 +23,7 @@ Paraphrased attributions only—no article text in this repo.
 | Harness, Memory, Loops & Graphs: The Architecture of Reliable AI Agents | bubbdex (@bubbubbdex) | https://x.com/bubbubbdex/status/2129596721445454323 | 2026-12-06 | Separate requirements from working hypotheses; re-check assumptions on restart; join rule decided before parallel work; re-check assembled result after local fix; tell environment failures from behavior failures; ablation includes cases a rule must not break; approval request contents incl. consequences and recovery options |
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-14 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-14 | Complementary course-style agent skills |
+| Run an autonomous loop (original synthesis, `run-autonomous-loop`) | Jim Hartford / kata | n/a (not from a specific article) | Added 2026-12-15 | Original synthesis building on kata's existing loop and cost-guide content (v1.6.6): self-proposed triggers with a reviewable registry, retry/escalate/stop decisions, learned rules graduating after N clean runs, harness budget, human gates on irreversible steps, drift check |
 
 **Standing rules:** reload every run (rules/skills/description)—not chat memory alone (@fleyta88 vs @m4lkxx).
 
