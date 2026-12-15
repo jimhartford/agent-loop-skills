@@ -6,7 +6,7 @@ Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md)
 
 Public evidence that autonomous loops improve outcomes is still thin: an analysis of 217 public “loop” repositories reported no systematic evidence yet, and most lacked verifiers, stop rules, durable state, or cost records ([@iiiichigo_chan](https://x.com/iiiichigo_chan/status/2118397992239571196)). This plugin focuses on making loops **safe and checkable** anyway.
 
-## Skills (6)
+## Skills (7)
 
 | Skill | Focus |
 | --- | --- |
@@ -16,6 +16,7 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `review-agent-systems` | Failure-mode checklist + evidence ladder |
 | `encode-agent-lessons` | Inverted pyramid, lesson encoding order |
 | `create-bot-from-spec` | Bot spec to bot, only after the owner approves the exact spec |
+| `run-autonomous-loop` | Self-proposed triggers, decisions, and learned rules inside hard budgets, human gates, and drift checks |
 
 Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, and a `/review-loop` command (→ `review-agent-systems`) where the tool supports plugin commands.
 
@@ -34,6 +35,7 @@ The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin a
 - A repeated pattern appears: `write-agent-skill` (start here when you keep doing the same workflow by hand).
 - After a model or runtime change, or a failure: `encode-agent-lessons` (start here when the agent repeats a mistake or the setup changes).
 - Before trusting it in production: `review-agent-systems` (start here when you want to know if the agent system is safe to rely on).
+- Running a proven loop with less steering: `run-autonomous-loop` (start here when a loop that already works should start itself and learn from its runs).
 
 For a worked example, see [USAGE.md](./USAGE.md).
 
