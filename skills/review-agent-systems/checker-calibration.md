@@ -11,6 +11,7 @@ A checker that only sees perfect examples approves mediocre work.
 Include **failure cases**, not only normal ones: contradictory or insufficient evidence, malformed references, a simulated tool failure. Re-run the same set after a model, tool, or graph change, one component at a time.
 
 Check **false rejections** as well as false approvals: a checker that rejects everything looks safe but delivers nothing.
+To tune this, log each rejection with the gate that caused it, then periodically review two lists: items rejected that later proved fine (a gate that keeps appearing may be too tight) and items passed that later failed (each leak becomes a new failure case, and usually a new check).
 
 Give an independent checker only the task contract, the raw diff or artifact, and the check output. Leave out the author's chat and its reasons for the change, so the review judges the work rather than the author's account of it.
 
