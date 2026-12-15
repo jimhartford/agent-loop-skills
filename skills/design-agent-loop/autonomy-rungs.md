@@ -21,7 +21,7 @@ An approval covers only the destination, content, and scope the human reviewed. 
 
 ## New gates
 
-- **Observe first:** log-only mode until logs show correct catches; then enforce.
+- **Observe first:** log-only mode until logs show correct catches; then enforce. For a decision step handed to a cheaper or new model, the same idea is a **shadow run**: it labels while the current path decides; compare by confidence band and automate a band only once it matches.
 - **Test the stop:** on reversible prep work, let the agent reach the approval request, decline it, and inspect what would have happened, so you know a stopped run halts where you expect.
 - **Destructive / irreversible** (delete, prod deploy, send): enforce from day one—no log-only trial.
 

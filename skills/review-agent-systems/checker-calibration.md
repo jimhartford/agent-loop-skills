@@ -14,4 +14,6 @@ Check **false rejections** as well as false approvals: a checker that rejects ev
 
 Give an independent checker only the task contract, the raw diff or artifact, and the check output. Leave out the author's chat and its reasons for the change, so the review judges the work rather than the author's account of it.
 
+Write criteria as **checkable situations**, not moods or bare degrees; one judgment per criterion; describe each level of a scale so it stands alone; give a choice an **exit option** (none of these) that escalates instead of forcing a pick.
+
 Checker **points**; author **fixes**; checker re-runs. Same calibration idea applies to script verifiers (golden fail cases), not only LLM reviewers.
