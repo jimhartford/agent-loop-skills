@@ -1,13 +1,13 @@
 {
-  "name": "agent-loop-skills",
+  "name": "cado",
   "version": "1.4.0",
   "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews in Cursor.",
   "author": {
     "name": "jimhartford"
   },
   "license": "MIT",
-  "repository": "https://github.com/jimhartford/agent-loop-skills",
-  "homepage": "https://github.com/jimhartford/agent-loop-skills",
+  "repository": "https://github.com/jimhartford/cado",
+  "homepage": "https://github.com/jimhartford/cado",
   "keywords": [
     "agents",
     "skills",
