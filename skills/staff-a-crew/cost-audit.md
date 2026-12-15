@@ -2,8 +2,7 @@
 
 ```markdown
 ## 0. Time baseline (optional, high signal)
-Before first automation: log one normal week of the work with start/end times per category.
-After 1–2 weeks on the new setup: re-measure the same way. See `prove-value-baseline.md`.
+See `prove-value-baseline.md`.
 
 ## 1. Export usage
 Pull usage from your platform dashboard (export if available).
@@ -21,6 +20,8 @@ For each scheduled job:
 - Runs that produced useful output
 - Could an event replace the clock?
 - Is a no-change pre-check in place?
+- Cost
+- Would I miss this if paused?
 Classify: KEEP | SLOW DOWN | EVENT TRIGGER | ADD CHECK | RETIRE
 
 ## 4. Spend brake
@@ -31,6 +32,6 @@ Change **one** lever (move routine bot, duplicate chat, add pre-check).
 Compare weekly usage or wake-up count before/after.
 
 ## 6. Standing line for job config
-Add where the platform reloads every run:
+Add to the job config where the platform reloads it every run (`../encode-agent-lessons/lesson-encoding-order.md`):
 "If nothing material changed, stay silent. Do not start a full run."
 ```

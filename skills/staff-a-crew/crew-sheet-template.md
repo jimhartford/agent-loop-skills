@@ -8,15 +8,15 @@ Fill before creating agents. See optional `six-seat-example.md`.
 | Ops (if needed) | Board health | Domain deliverables | Owners of Blocked |
 | Checker | Proof | Fixes work under review | Author |
 | Specialists | One domain each | Other domains | Checker |
-| Misc (optional) | Orphans | Specialist queues | Chief |
+| Misc (optional) | Orphans | Specialist queues | Front door |
 
 **Never-line:** name actions the seat *can* reach but must never take (merge, send, edit live records), not only gaps to leave empty. Optionally note **retire when**: idle across reviews and nobody would miss it.
 
 **Tools:** give each seat only the tools its job needs; remove leftover tools.
 
-## Rules reload every run
+## Standing rules
 
-Description, rules files, shared skills—not memory alone (`operating-guardrails.md`).
+Put each seat's rules where the platform reloads them every run (`../encode-agent-lessons/lesson-encoding-order.md`).
 
 ## Routing
 

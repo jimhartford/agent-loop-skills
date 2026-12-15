@@ -25,6 +25,4 @@ For stored facts about the outside world that cannot be fetched live, record whe
 
 Write the **general rule** into playbook/skill/check; ablate chat-only reminders.
 
-### Friday hygiene
-
-Ops (or human): for each routine—runs, useful output, cost, “would I miss this if paused?”
+Periodic routine review (runs, useful output, cost): see `../staff-a-crew/cost-audit.md`.

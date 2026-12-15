@@ -26,7 +26,7 @@ Repeatable workflow; rules leaking into one-off messages; validation belongs in 
 7. No-data / stale-data; partial completion — report only numbers and quotes actually pulled, with sources; say when a sample is too small; never invent — unsourced fields stay blank and flagged  
 8. Never-line  
 
-Standing rules also live where the platform **reloads every run** (`../encode-agent-lessons/lesson-encoding-order.md`).
+Where standing rules belong: see `../encode-agent-lessons/lesson-encoding-order.md`.
 
 ## Workflow
 

@@ -23,4 +23,4 @@ Approaches already tried that must not be repeated:
 One concrete change hypothesis tied to the gap between EXPECTED and SAW.
 ```
 
-**Convergence rule:** if SAW matches a prior attempt's SAW, stop the loop and escalate (human, reframed task, or missing observability).
+**Convergence rule:** if SAW matches a prior attempt's SAW, stop that approach, then reframe, try a new approach within budget, or escalate with state (see **Same failure twice** in `loop-exits.md`).

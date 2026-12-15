@@ -20,11 +20,11 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 
 Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, and a `/review-loop` command (→ `review-agent-systems`) where the tool supports plugin commands.
 
-Skills that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
+Tools that don't support slash commands are invoked by name, for example "use the design-agent-loop skill" (or `$design-agent-loop` in Codex).
 
 ## Other skill libraries (optional)
 
-kata is a **standalone** library: every kata skill runs on its own, with or without any other skill collection installed.
+kata is a **standalone** library: it does not depend on any other skill collection. Install the kata skills together so their cross-skill links resolve (see [Install](#install)).
 
 The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin and [mattpocock/skills](https://github.com/mattpocock/skills) are separate, optional extras. kata does not depend on either one, and neither is needed to install or run kata.
 
@@ -35,6 +35,7 @@ The Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin a
 - A repeated pattern appears: `write-agent-skill` (start here when you keep doing the same workflow by hand).
 - After a model or runtime change, or a failure: `encode-agent-lessons` (start here when the agent repeats a mistake or the setup changes).
 - Before trusting it in production: `review-agent-systems` (start here when you want to know if the agent system is safe to rely on).
+- Building or changing a bot from a spec: `create-bot-from-spec` (start here when a described bot should be created after you approve the exact spec).
 - Running a proven loop with less steering: `run-autonomous-loop` (start here when a loop that already works should start itself and learn from its runs).
 
 For a worked example, see [USAGE.md](./USAGE.md).
@@ -43,20 +44,20 @@ For a worked example, see [USAGE.md](./USAGE.md).
 
 Install the whole set: skills point at each other's helper files (`../<skill>/file.md`), so a skill installed on its own loses those links.
 
-"Tested" means installed with that tool's CLI on Linux on 2026-12-15 and the five skills showed up in its plugin or skill list. Nothing was run inside a signed-in agent session.
+"Tested" means installed with that tool's CLI on Linux on 2026-12-15 and every kata skill of that release showed up in its plugin or skill list. Current releases ship 7 skills. Nothing was run inside a signed-in agent session.
 
 | Tool | Install | Status |
 | --- | --- | --- |
-| **Claude Code** | `/plugin marketplace add jimhartford/kata` then `/plugin install kata@kata` (one step on 2.1.275+: `/plugin install kata --marketplace jimhartford/kata`) | Tested (v2.1.347): `claude plugin validate` passes; 5 skills + `/review-loop` |
-| **Codex** (CLI, ChatGPT desktop) | `codex plugin marketplace add jimhartford/kata`, then `/plugins` in Codex (or `codex plugin add kata@kata`). Start a new session. | Tested (codex-cli 0.177.4): installs, 5 skills in the plugin |
-| **GitHub Copilot CLI** | `copilot plugin marketplace add jimhartford/kata` then `copilot plugin install kata@kata` | Tested (1.0.126): "Installed 5 skills" |
-| **Gemini CLI** | `gemini extensions install https://github.com/jimhartford/kata` | Tested (0.73.0): 5 skills in `gemini skills list`; `/review-loop` ships as `commands/review-loop.toml` |
+| **Claude Code** | `/plugin marketplace add jimhartford/kata` then `/plugin install kata@kata` (one step on 2.1.275+: `/plugin install kata --marketplace jimhartford/kata`) | Tested (v2.1.347): `claude plugin validate` passes; all 5 skills of v1.5.0 + `/review-loop` |
+| **Codex** (CLI, ChatGPT desktop) | `codex plugin marketplace add jimhartford/kata`, then `/plugins` in Codex (or `codex plugin add kata@kata`). Start a new session. | Tested (codex-cli 0.177.4): installs, all 5 skills of v1.5.0 in the plugin |
+| **GitHub Copilot CLI** | `copilot plugin marketplace add jimhartford/kata` then `copilot plugin install kata@kata` | Tested (1.0.126): "Installed 5 skills" (v1.5.0) |
+| **Gemini CLI** | `gemini extensions install https://github.com/jimhartford/kata` | Tested (0.73.0): all 5 skills of v1.5.0 in `gemini skills list`; `/review-loop` ships as `commands/review-loop.toml` |
 | **Cursor** | Add `jimhartford/kata` as a plugin per the [Plugins reference](https://cursor.com/docs/reference/plugins). Reads `.cursor-plugin/` (skills, rule, command). | Docs only |
 | **Grok Build CLI** | `grok plugin marketplace add jimhartford/kata` then `grok plugin install kata --trust` (reads `.claude-plugin/marketplace.json`) | Docs only. Doesn't load `.mdc` rules. |
 | **Grok Build Agents Window** | Import the repo; it reads `.cursor-plugin/marketplace.json` | Docs only |
 | **Grok Bot** | Install from a plugin marketplace; loads `skills/*/SKILL.md` only | Docs only |
 | **VS Code, Kiro, other [Agent Plugins](https://agent-plugins.org/compatible-clients) clients** | Point the client at this repo; root `plugin.json` is an Agent Plugins 1.0 manifest | Docs only |
-| **Windsurf / Devin, OpenCode, Amp, and other `SKILL.md` readers** | `npx skills add jimhartford/kata` (copies `skills/*` into the tool's skills folder), or copy `skills/*` into `~/.agents/skills/` | `npx skills add --list` finds all 5; per-tool loading is docs only |
+| **Windsurf / Devin, OpenCode, Amp, and other `SKILL.md` readers** | `npx skills add jimhartford/kata` (copies `skills/*` into the tool's skills folder), or copy `skills/*` into `~/.agents/skills/` | `npx skills add --list` found all 5 skills of v1.5.0; per-tool loading is docs only |
 
 Always-on rule: tools that read `AGENTS.md` (Codex, Windsurf/Devin, Copilot, Grok Build) get the ladder when you work *inside this repo*. To use it in your own projects, copy the ladder section of [AGENTS.md](./AGENTS.md) into that project's `AGENTS.md`. In every tool the ladder also ships with `design-agent-loop` as `engineering-ladder.md`.
 

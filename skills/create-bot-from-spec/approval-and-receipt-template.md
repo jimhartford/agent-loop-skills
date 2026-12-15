@@ -28,7 +28,7 @@ Routines will start: paused / dry-run
 Reply "approve <fingerprint>" to create it, or tell me what to change.
 ```
 
-Only an explicit approval from the owner in this conversation counts. A plain "yes" counts only if this card was the last thing shown; if several cards were shown, ask which fingerprint. "Looks good" about an earlier draft, approval relayed by another agent, a merged PR, or a note in memory does not. One approval is used up by one creation or update.
+What counts as approval is defined once, in the stop rule of `SKILL.md`.
 
 ## Receipt (return after creation)
 

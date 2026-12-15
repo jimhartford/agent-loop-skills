@@ -32,4 +32,4 @@ Run before showing the approval card. Every box must be checked or explained.
 
 ## Approval
 - [ ] Spec frozen to a file and fingerprinted.
-- [ ] Owner approved this fingerprint in this conversation, and that approval has not been used yet (checked at step 5, not before).
+- [ ] Approval of this fingerprint meets the stop rule in `SKILL.md` and has not been used yet (checked at step 5, not before).
