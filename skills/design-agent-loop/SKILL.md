@@ -16,7 +16,7 @@ description: >-
 
 ## Process
 
-**First use:** if the project's root `AGENTS.md` lacks a current kata ladder block, run `scripts/ensure-agents-ladder.mjs` from this skill (or `/sync-ladder`); rules in `agents-ladder-sync.md`.
+**First use:** if the project's root `AGENTS.md` has no kata ladder block, ask the owner before adding one; on a yes, run `/sync-ladder` or `scripts/ensure-agents-ladder.mjs` from this skill (rules in `agents-ladder-sync.md`). Session hooks only refresh a block that is already there.
 
 **Vague task:** if nobody has written down what done means, run **`clarify-spec`** first; its acceptance criteria become the green check.
 

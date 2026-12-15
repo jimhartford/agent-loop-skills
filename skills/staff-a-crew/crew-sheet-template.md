@@ -20,7 +20,7 @@ Put each seat's rules where the platform reloads them every run (`../encode-agen
 
 ## Routing
 
-Single owner per stage; one named owner per fact or finding others act on; board handoffs; max **two** agent-to-agent rounds without progress.
+Single owner per stage; one named owner per fact or finding others act on; board handoffs; agent-to-agent round cap per `SKILL.md`.
 
 ## Routines
 

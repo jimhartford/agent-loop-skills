@@ -3,9 +3,9 @@
 //   node check-spec.mjs [--stage questions|ready] [--root <dir>] <spec>
 //   node check-spec.mjs --fingerprint <spec>
 // Exit 0 when the spec passes the stage, 1 when it does not, 2 on bad usage.
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { join, resolve } from "node:path";
+import { join, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TAG = /\[(stated|derived|answer|delegated|blank)(?::\s*([^\]]*))?\]/g;
@@ -46,6 +46,32 @@ function items(lines) {
   return list;
 }
 
+// Path p (relative to root) stays inside root, following symlinks once it exists.
+function inside(root, p) {
+  const within = (a, b) => {
+    const rel = relative(a, b);
+    return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  };
+  const full = resolve(root, p);
+  if (!within(resolve(root), full)) return false;
+  return !existsSync(full) || within(realpathSync(root), realpathSync(full));
+}
+
+// Problem with a [derived: path:line] cite under root, or null.
+function citeProblem(root, cite, src) {
+  if (!inside(root, src)) return "derived from " + src + ", which is outside " + root;
+  const full = resolve(root, src);
+  if (!existsSync(full)) return "derived from " + src + ", which does not exist under " + root;
+  const m = /:(\d+)(?:-(\d+))?$/.exec(cite);
+  if (!m) return null;
+  if (!statSync(full).isFile()) return cite + " cites a line in a folder";
+  const lines = readFileSync(full, "utf8").replace(/\r?\n$/, "").split(/\r?\n/).length;
+  const a = Number(m[1]);
+  const b = Number(m[2] ?? m[1]);
+  if (a < 1 || b < a || b > lines) return cite + " is not a line in " + src + " (" + lines + " lines)";
+  return null;
+}
+
 export function checkSpec(text, { stage = "ready", root } = {}) {
   const problems = [];
   const blanks = [];
@@ -66,7 +92,8 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
     for (const s of sources) {
       if (s === "conversation") continue;
       const p = join(root, s);
-      if (!existsSync(p)) problems.push("Sources checked: " + s + " not found under " + root);
+      if (!inside(root, s)) problems.push("Sources checked: " + s + " is outside " + root);
+      else if (!existsSync(p)) problems.push("Sources checked: " + s + " not found under " + root);
       else if (statSync(p).isFile()) files.push([s, readFileSync(p, "utf8").split(/\r?\n/)]);
     }
   }
@@ -111,9 +138,14 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
         if (!q) problems.push(label + ": [stated] needs the owner's words in quotes");
         else if (!ask.includes(norm(q[1]))) problems.push(label + ': "' + short(q[1]) + '" is not in the Ask');
       } else if (t.kind === "derived") {
-        const src = t.arg.replace(/`/g, "").replace(/:\d+(-\d+)?$/, "");
+        const cite = t.arg.replace(/`/g, "");
+        const src = cite.replace(/:\d+(-\d+)?$/, "");
         if (!src) problems.push(label + ": [derived] with no citation is an assumption");
         else if (!sources.includes(src)) problems.push(label + ": derived from " + src + ", which is not under Sources checked");
+        else if (root && src !== "conversation") {
+          const p = citeProblem(root, cite, src);
+          if (p) problems.push(label + ": " + p);
+        }
       } else if (t.kind === "blank") {
         blanks.push(label);
         if (value && !/^(_+|\?|—)$/.test(value)) problems.push(label + ": marked blank but holds a value; blanks stay empty");
@@ -219,7 +251,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error("usage: check-spec.mjs [--stage questions|ready] [--root <dir>] <spec> | --fingerprint <spec>");
     process.exit(2);
   }
-  const text = readFileSync(file, "utf8");
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    console.error("check-spec: cannot read " + file + " (" + (e.code || e.message) + ")");
+    process.exit(2);
+  }
   if (fpOnly) {
     console.log(fingerprint(text));
     process.exit(0);

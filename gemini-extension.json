@@ -1,5 +1,5 @@
 {
   "name": "kata",
-  "version": "1.10.0",
-  "description": "A harness that makes agentic development more trustworthy, for individuals and teams: skills, /review-loop and /sync-ladder commands, and a session-start hook that keeps the agentic engineering ladder in your project's AGENTS.md."
+  "version": "1.11.0",
+  "description": "A harness that makes agentic development more trustworthy, for individuals and teams: skills, /review-loop and /sync-ladder commands, and a session-start hook that refreshes the agentic engineering ladder block in your project's AGENTS.md."
 }
