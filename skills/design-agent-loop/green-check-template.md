@@ -6,6 +6,8 @@ Write **before** production edits. The check must be **fast, deterministic, and 
 
 The agent **must not edit its own check**. Keep verifiers in CI config, a script path, or another scope the agent cannot write—otherwise the loop can “green” itself.
 
+Tie every verdict to the **artifact version** it checked and to the versions of that artifact's inputs. A pass recorded for an earlier draft does not approve a later one.
+
 Prefer checks that **run commands** (exit code, diff, fixture) over the **model judging its own transcript** (weak proof, verifier theater).
 
 Watch for **verifier theater**: checks that pass without exercising intent (always-green script, unrelated test, lint-only on behaviour changes).

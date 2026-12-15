@@ -8,4 +8,8 @@ A checker that only sees perfect examples approves mediocre work.
 2. Run the checker prompt/skill against each; adjust criteria until mediocre **fails** and good **passes** consistently.
 3. Encode the tightened criteria in the checker’s reload-every-run config (skill, description, rules)—not one-off chat.
 
+Include **failure cases**, not only normal ones: contradictory or insufficient evidence, malformed references, a simulated tool failure. Re-run the same set after a model, tool, or graph change, one component at a time.
+
+Check **false rejections** as well as false approvals: a checker that rejects everything looks safe but delivers nothing.
+
 Checker **points**; author **fixes**; checker re-runs. Same calibration idea applies to script verifiers (golden fail cases), not only LLM reviewers.

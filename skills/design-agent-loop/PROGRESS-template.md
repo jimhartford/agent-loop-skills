@@ -1,6 +1,6 @@
 # PROGRESS.md (harness memory)
 
-Context is RAM; this file is disk. **Reruns should be idempotent:** reading PROGRESS + state files should be enough to resume without replaying chat.
+Context is RAM; this file is disk. **Reruns should be idempotent:** reading PROGRESS + state files should be enough to resume without replaying chat. If a consequential external action may have succeeded before its result was recorded (crash, timeout), **check whether it took effect before repeating it**.
 
 ```markdown
 # Progress: <task id>

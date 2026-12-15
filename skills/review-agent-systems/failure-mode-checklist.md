@@ -13,12 +13,14 @@
 - [ ] Turn/budget caps **harness-enforced**; stall + non-green exits → named owner + state file (`../design-agent-loop/loop-exits.md`)
 - [ ] Green check pre-fix; **fast, deterministic, no human required**
 - [ ] No self-report as sole proof
+- [ ] Verdicts tied to the artifact version checked and its input versions; a stale pass doesn't approve a newer draft (`../design-agent-loop/green-check-template.md`)
 - [ ] EXPECTED / SAW / FENCE / DEAD ENDS
 - [ ] Same failure twice → **new approach, reframe, or escalate** (not blind retry)
 
 ## Graph
 
-- [ ] Independent nodes; habit arrows cut; per-node gates; freeze pass
+- [ ] Independent nodes; habit arrows cut; per-node gates; freeze pass; a bad input reruns only its dependents
+- [ ] Consequential external actions safe to retry: unknown outcome reconciled before repeating (`../design-agent-loop/PROGRESS-template.md`)
 
 ## Crew
 
