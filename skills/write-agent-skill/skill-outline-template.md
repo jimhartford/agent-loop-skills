@@ -34,6 +34,7 @@ description: >-
 
 ## No-data / stale-data
 - If source empty: ...
+- If a fact has no source: leave the field blank and flag it; never fill gaps with guessed values (names, emails, numbers, quotes)
 - If stale: reopen live data via ...
 
 ## Partial completion

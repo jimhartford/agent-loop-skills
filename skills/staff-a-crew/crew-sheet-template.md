@@ -12,6 +12,8 @@ Fill before creating agents. See optional `six-seat-example.md`.
 
 **Never-line:** name actions the seat *can* reach but must never take (merge, send, edit live records), not only gaps to leave empty. Optionally note **retire when**: idle across reviews and nobody would miss it.
 
+**Tools:** give each seat only the tools its job needs; remove leftover tools.
+
 ## Rules reload every run
 
 Description, rules files, shared skills—not memory alone (`operating-guardrails.md`).
