@@ -1,6 +1,6 @@
 {
   "name": "kata",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "description": "Skills, rules, and commands for designing agent harnesses, loops, graphs, skills, and multi-agent crews.",
   "author": {
     "name": "jimhartford"
@@ -18,5 +18,6 @@
     "agent-skills",
     "cursor"
   ],
-  "category": "developer-tools"
+  "category": "developer-tools",
+  "hooks": "./hooks/cursor-hooks.json"
 }

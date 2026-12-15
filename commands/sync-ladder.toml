@@ -1,0 +1,6 @@
+# Gemini CLI adapter for commands/sync-ladder.md (Cursor and Claude Code read the .md file).
+description = "Add or refresh the kata engineering ladder in this project's root AGENTS.md (idempotent)."
+prompt = """
+Activate the design-agent-loop skill. From the project root, run its scripts/ensure-agents-ladder.mjs with node and report the one-line result. If you can't run it, apply the rules in its agents-ladder-sync.md yourself and never change text outside the markers.
+{{args}}
+"""

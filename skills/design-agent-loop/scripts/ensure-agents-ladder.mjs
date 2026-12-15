@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// Keeps the kata engineering ladder in a project's root AGENTS.md, idempotently.
+//   node ensure-agents-ladder.mjs [--root <dir>] [--check] [--dry-run]
+//   node ensure-agents-ladder.mjs --hook=claude|cursor   (session-start hooks; never fails)
+// No AGENTS.md: create it. No block: append one. Stale block: replace only between the
+// markers. Current block, "<!-- kata:ladder:off -->", or ladder text already present
+// without markers: no write. Dependency-free; rules also in ../agents-ladder-sync.md.
+
+import { readFileSync, writeFileSync, existsSync, lstatSync, realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { resolve, dirname, join, relative, isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const LADDER_FILE = resolve(here, "..", "engineering-ladder.md");
+export const OFF_MARKER = "<!-- kata:ladder:off -->";
+const BLOCK_RE = /<!-- kata:ladder:begin[^>]*-->[\s\S]*?<!-- kata:ladder:end -->/;
+const BEGIN_RE = /<!-- kata:ladder:begin[^>]*-->/;
+const NEW_FILE_HEADER = "# AGENTS.md\n\nInstructions for coding agents working in this project.\n\n";
+
+// Expected block, LF line endings. The hash covers the content only, so a kata
+// release that leaves the ladder unchanged causes no rewrite.
+export function expectedBlock(ladderText = readFileSync(LADDER_FILE, "utf8")) {
+  const body = ladderText.replace(/\r\n/g, "\n").trim().replace(/^# /, "## ");
+  const sha = createHash("sha256").update(body).digest("hex").slice(0, 12);
+  return [
+    "<!-- kata:ladder:begin sha256=" + sha + " -->",
+    "<!-- Managed by kata (github.com/jimhartford/kata). Text between these markers is replaced on sync; to opt out, add a kata:ladder:off comment. -->",
+    "",
+    body,
+    "<!-- kata:ladder:end -->",
+  ].join("\n");
+}
+
+// Ladder pasted by hand (or kata's own generated AGENTS.md): leave it alone.
+const hasUnmarkedLadder = (text) =>
+  text.includes("| Level | Layer | What it adds |") && text.includes("Design from the middle");
+
+// Pure decision: returns { action, next? }. action is one of
+// create | append | update | current | off | unmarked | malformed.
+export function plan(existing, block = expectedBlock()) {
+  if (existing === null) return { action: "create", next: NEW_FILE_HEADER + block + "\n" };
+  const crlf = existing.includes("\r\n");
+  const text = existing.replace(/\r\n/g, "\n");
+  const out = (s) => (crlf ? s.replace(/\n/g, "\r\n") : s);
+  if (text.includes(OFF_MARKER)) return { action: "off" };
+  const found = text.match(BLOCK_RE);
+  if (found) {
+    if (found[0] === block) return { action: "current" };
+    return { action: "update", next: out(text.replace(BLOCK_RE, () => block)) };
+  }
+  if (BEGIN_RE.test(text)) return { action: "malformed" };
+  if (hasUnmarkedLadder(text)) return { action: "unmarked" };
+  const sep = text === "" ? "" : text.endsWith("\n\n") ? "" : text.endsWith("\n") ? "\n" : "\n\n";
+  return { action: "append", next: out(text + sep + block + "\n") };
+}
+
+const CHANGES = new Set(["create", "append", "update"]);
+
+// Resolve <root>/AGENTS.md without leaving the root through a symlink.
+function target(root) {
+  const realRoot = realpathSync(root);
+  const path = join(realRoot, "AGENTS.md");
+  if (!existsSync(path)) {
+    try {
+      lstatSync(path); // dangling symlink
+      return { error: "AGENTS.md is a broken symlink" };
+    } catch {
+      return { path, existing: null };
+    }
+  }
+  const real = realpathSync(path);
+  const rel = relative(realRoot, real);
+  if (rel.startsWith("..") || isAbsolute(rel)) return { error: "AGENTS.md links outside the project root" };
+  if (!lstatSync(real).isFile()) return { error: "AGENTS.md is not a file" };
+  return { path: real, existing: readFileSync(real, "utf8") };
+}
+
+export function sync(root, { write = true } = {}) {
+  const t = target(root);
+  if (t.error) return { action: "skipped", reason: t.error };
+  const p = plan(t.existing);
+  if (write && CHANGES.has(p.action)) writeFileSync(t.path, p.next);
+  return { action: p.action, path: t.path, changed: CHANGES.has(p.action) };
+}
+
+const MESSAGES = {
+  create: "created AGENTS.md with the kata ladder",
+  append: "added the kata ladder block to AGENTS.md",
+  update: "updated the kata ladder block in AGENTS.md",
+  current: "AGENTS.md ladder block is current",
+  off: "AGENTS.md opts out (kata:ladder:off)",
+  unmarked: "AGENTS.md already has the ladder without markers; left as is",
+  malformed: "AGENTS.md has a kata:ladder:begin marker without an end marker; fix it by hand",
+};
+
+function hookRoots(kind) {
+  let input = {};
+  try {
+    if (!process.stdin.isTTY) input = JSON.parse(readFileSync(0, "utf8") || "{}");
+  } catch {}
+  if (kind === "cursor") return [].concat(input.workspace_roots || []);
+  return [process.env.CLAUDE_PROJECT_DIR || process.env.GEMINI_PROJECT_DIR || input.cwd].filter(Boolean);
+}
+
+function runHook(kind) {
+  if (/^(1|true|off)$/i.test(process.env.KATA_NO_AGENTS_LADDER || "")) return;
+  const notes = [];
+  for (const root of hookRoots(kind)) {
+    try {
+      // Only project roots under git; never a home folder or scratch dir.
+      if (!existsSync(join(root, ".git"))) continue;
+      const r = sync(root);
+      if (r.changed) notes.push("kata: " + MESSAGES[r.action] + " (" + r.path + "). Opt out with <!-- kata:ladder:off --> in that file.");
+    } catch {}
+  }
+  if (!notes.length) return;
+  const text = notes.join("\n");
+  const json = kind === "cursor"
+    ? { additional_context: text }
+    : { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } };
+  process.stdout.write(JSON.stringify(json) + "\n");
+}
+
+function main(argv) {
+  const hook = argv.find((a) => a.startsWith("--hook"));
+  if (hook) {
+    try { runHook(hook.split("=")[1] || "claude"); } catch {}
+    return 0;
+  }
+  const i = argv.indexOf("--root");
+  const root = resolve(i >= 0 && argv[i + 1] ? argv[i + 1] : process.cwd());
+  const check = argv.includes("--check");
+  const dry = check || argv.includes("--dry-run");
+  const r = sync(root, { write: !dry });
+  if (r.action === "skipped") {
+    console.error("kata ladder: skipped, " + r.reason);
+    return check ? 1 : 0;
+  }
+  const msg = dry && r.changed ? "dry run, would " + r.action + " the ladder block in " + r.path : MESSAGES[r.action];
+  console.log("kata ladder: " + msg);
+  if (r.action === "malformed") return 1;
+  return check && r.changed ? 1 : 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}

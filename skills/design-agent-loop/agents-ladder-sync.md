@@ -1,0 +1,18 @@
+# AGENTS.md ladder sync
+
+Keeps the ladder (`engineering-ladder.md`) in the project's root `AGENTS.md` between markers, without touching anything else. Prefer the script: `node scripts/ensure-agents-ladder.mjs` from this skill folder, run with the project root as working directory (`--check` exits 1 if a write is due; `--dry-run` reports without writing).
+
+Without a script runner, apply the same rules by hand:
+
+| `AGENTS.md` state | Action |
+| --- | --- |
+| Missing | Create it: `# AGENTS.md`, one line of intro, then the block |
+| Contains `<!-- kata:ladder:off -->` | Nothing (owner opted out) |
+| Ladder table already present without markers | Nothing |
+| No block | Append the block at the end; leave other content as is |
+| Block differs from the current ladder | Replace only the text between the markers |
+| Block matches | Nothing |
+
+Block: `<!-- kata:ladder:begin sha256=<first 12 hex of the body's sha256> -->`, a one-line "managed by kata" comment, the ladder with its `#` heading demoted to `##`, then `<!-- kata:ladder:end -->`. Keep the file's line endings. Write only `<project root>/AGENTS.md`, never through a symlink that leaves the root.
+
+Automatic runs: a session-start hook runs the script in Claude Code, Gemini CLI, and Cursor, only in a git repository root. Opt out per project with the off marker, or everywhere with `KATA_NO_AGENTS_LADDER=1`.
