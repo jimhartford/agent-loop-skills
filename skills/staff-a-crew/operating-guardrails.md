@@ -28,7 +28,7 @@ Consent, voice, identity, money above limit, signature-equivalent steps.
 
 ## Outbound
 
-Drafts only unless allow-listed; human sends.
+Drafts only unless allow-listed; human sends. Collect pending approvals into **one batched list** for the human.
 
 ## Event + diff
 

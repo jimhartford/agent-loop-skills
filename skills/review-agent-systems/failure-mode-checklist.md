@@ -22,13 +22,13 @@
 
 ## Crew
 
-- [ ] **Smallest crew that covers the work**
+- [ ] **Smallest crew that covers the work**; idle seats nobody would miss retired at review
 - [ ] One job; never-line; checker doesn’t fix; **checker calibrated** (`checker-calibration.md`)
 - [ ] **Board is record**; handoff fields; chat not state
 - [ ] Job + periodic summary; standing rules reload every run
 - [ ] **Untrusted external text** treated as data; ingest step has no dangerous tools (`skills/staff-a-crew/operating-guardrails.md`)
 - [ ] Fetch stale-sensitive facts; memory not sole source of truth
-- [ ] Drafts-only / stop at irreversible or outside-facing
+- [ ] Drafts-only / stop at irreversible or outside-facing; approvals **batched** via the front door, which specialists don't bypass
 - [ ] Time baseline, batch caps, spend/credential guardrails (optional)
 
 ## Cost / unattended
