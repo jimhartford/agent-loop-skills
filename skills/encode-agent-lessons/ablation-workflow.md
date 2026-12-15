@@ -8,7 +8,7 @@ Rule or skill: <name>
 What mistake it prevents.
 
 ## Task set
-3–5 representative prompts that historically triggered the mistake.
+3–5 representative prompts that historically triggered the mistake, plus successful cases the rule must not break.
 
 ## Runs
 | Task | With instruction | Without instruction | Delta |

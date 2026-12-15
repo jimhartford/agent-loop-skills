@@ -24,6 +24,7 @@ Must **fail loudly** if broken—if it fails, fixing that is the run's only job.
 - <artifact paths and what to look for>
 
 ## Failure signals
+Say whether a failure came from the **environment or test setup** (service not started, port busy) or from the **behavior under test**; a broken setup says little about the fix.
 - ...
 
 ## Time / cost budget

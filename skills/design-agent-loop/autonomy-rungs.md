@@ -17,7 +17,7 @@ SENT        <irreversible external actions, often 0>
 WAITING     <approvals / blockers>
 ```
 
-An approval covers only the destination, content, and scope the human reviewed. If any reviewed detail changes before the action runs, ask again.
+An approval covers only the destination, content, and scope the human reviewed. If any reviewed detail changes before the action runs, ask again. An approval request shows the exact action, the artifact version, the evidence, remaining uncertainty, and the consequences and recovery options.
 
 ## New gates
 

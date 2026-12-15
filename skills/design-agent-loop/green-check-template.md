@@ -1,6 +1,6 @@
 # Green check template
 
-Write **before** production edits. The check must be **fast, deterministic, and runnable without a human** (script/CI, not "ask the engineer if it looks OK").
+Write **before** production edits. Separate **requirements** (what must be true, what must stay unchanged) from **working hypotheses** (how the agent expects to get there). Hypotheses may change freely; a fix that would change a requirement is a decision for the human, not a quiet plan revision. A file list fixed before investigation can exclude the real cause. The check must be **fast, deterministic, and runnable without a human** (script/CI, not "ask the engineer if it looks OK").
 
 ## Who owns the check
 
