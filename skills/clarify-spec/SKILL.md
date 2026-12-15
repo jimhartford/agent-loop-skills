@@ -91,7 +91,7 @@ SIGN-OFF    approved <fingerprint> | waiting
 
 - Never ask the owner what the repo, code, files, docs, or conversation already answer.
 - Never fill a blank with a guess, a default, or "the usual" without a source tag.
-- Never treat silence, another agent, or approval of an earlier draft as sign-off.
+- Never treat silence, an agent without a recorded owner delegation, or approval of an earlier draft as sign-off (stop rule of `../create-bot-from-spec/SKILL.md`).
 - Never start the build from an unsigned spec or one with a stale fingerprint.
 
 ## Helpers

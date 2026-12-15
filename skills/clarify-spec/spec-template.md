@@ -52,7 +52,7 @@ One spec per ask, kept as a markdown file in the target repo's `.kata/specs/` fo
 ## Sign-off
 Fingerprint: <12 hex from check-spec.mjs --fingerprint>
 Delegated shown: <Qn = value, ...>
-Approved: "<owner's words, quoting the fingerprint>" (owner; conversation, or link to the owner's PR or review approval)
+Approved: "<owner's words, quoting the fingerprint>" (owner; conversation, or link to the owner's PR or review approval; or delegate name and delegation, see ../create-bot-from-spec/SKILL.md stop rule)
 ```
 
 ## Notes
