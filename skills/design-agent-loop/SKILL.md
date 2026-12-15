@@ -24,6 +24,7 @@ description: >-
 4. **Shape loop feedback** (Level 4). On failure, fill `feedback-shape.md` (EXPECTED, SAW, FENCE, DEAD ENDS) and `loop-exits.md`.
 5. **Split into a graph** (Level 5) when steps fail independently, need different rooms, or habit-order hides parallelism. Each node runs its own Level 4 loop.
 6. **Add gates** (Level 6). Freeze outputs that passed; rerun only failed nodes. Gate on **cost of undo**, not model confidence.
+7. **Set autonomy rung** per job (`autonomy-rungs.md`): investigate → draft → act with approval → autonomous; promote after N clean runs; step down on live-data surprises.
 
 ## Key rules
 
@@ -39,7 +40,8 @@ description: >-
 | `feedback-shape.md` | Converging failure feedback |
 | `loop-exits.md` | When to stop retrying |
 | `PROGRESS-template.md` | Harness memory outside context |
+| `autonomy-rungs.md` | Promotion rungs + COMPLETED/SENT/WAITING receipt |
 
 ## Return
 
-Deliver: ladder level, green check text, harness tool list, feedback template filled for one failure mode, graph sketch (if needed), and gate table (what freezes, what requires human).
+Deliver: ladder level, green check text, harness tool list, feedback template filled for one failure mode, graph sketch (if needed), gate table (what freezes, what requires human), and autonomy rung + receipt format.

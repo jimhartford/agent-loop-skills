@@ -44,6 +44,10 @@ See `ablation-workflow.md`. Disable one instruction, rerun representative tasks,
 
 If rules are stale or contradictory, delete batch, keep only ablation-backed survivors.
 
+### Lesson order and memory
+
+Follow `lesson-encoding-order.md` (setup → check → skill → memory). Apply `memory-hygiene.md` for facts that must be fetched live.
+
 ## Return
 
-Pyramid placement for top issues, concrete PRs (lint/API/refactor), and ablation plan for ambiguous rules.
+Pyramid placement for top issues, concrete PRs (lint/API/refactor), ablation plan, and encoding-order notes for repeat mistakes.

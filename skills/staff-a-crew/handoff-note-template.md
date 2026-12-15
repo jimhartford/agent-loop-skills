@@ -1,18 +1,21 @@
 # Handoff note template (shared skill)
 
-Seven lines. Receiving agent should not need the full upstream chat.
+State for the **board**, not the chat transcript. Receiving agent should not re-read upstream history.
 
 ```markdown
 ## Handoff
 
-**From:** <agent/role>
-**To:** <agent/role>
-**Artifact:** <path, link, or message id>
-**Status:** <ready for X | blocked on Y>
-**Summary:** <2 sentences max>
-**Receipts:** <links, tests, explicit skips>
-**Next action:** <single owned step>
+**From:** <role>
+**To:** <role>
+**Board status:** <Todo | Working | Blocked | Ready for Review | Done>
+
+**Objective:** <one sentence>
+**Artifacts:** <paths, links, ticket/PR IDs>
+**Decisions:** <already settled—do not reopen>
+**Open questions:** <blockers only>
+**Receipts:** <verify output, checklist pass/fail, explicit skips>
+**Next gate:** <checker | human approval | deploy | none>
 ```
 
 **Bad:** "Done, over to you."
-**Good:** status + artifact + receipts + one next action.
+**Good:** objective + artifacts + decisions + next gate.

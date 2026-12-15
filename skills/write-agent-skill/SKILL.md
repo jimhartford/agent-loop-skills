@@ -29,6 +29,7 @@ Add:
 - **No-data / stale-data policy** — if a source is empty, unreachable, or outdated, what to skip, retry, or escalate (never guess silently).
 - **Partial completion** — where to report progress when blocked mid-sequence.
 - **Never-line** — actions the skill must not perform even if convenient (publish, migrate, spend, etc.).
+- **Standing rules** — also copy enduring constraints to wherever the platform reloads every run (rules, description/About, skill library)—not only chat memory. See `encode-lessons-in-structure/lesson-encoding-order.md`.
 
 ## Workflow
 

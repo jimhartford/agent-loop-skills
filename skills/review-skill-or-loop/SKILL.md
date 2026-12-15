@@ -20,7 +20,9 @@ description: >-
 3. Rank evidence used in the design: deterministic → observable → independent → self-report.
 4. **Gate on cost of undo:** flag steps where mistake is cheap (auto) vs irreversible (human).
 5. **Freeze what passed:** in graphs, ensure passed nodes are not rewritten by downstream reruns.
-6. Produce ranked fixes: structure (API/CI/lint) before new prose rules.
+6. **Autonomy rungs:** correct rung for live data? (`design-agent-loop/autonomy-rungs.md`); COMPLETED/SENT/WAITING on finish?
+7. **Cost / unattended:** routines off front door? Pre-check? Approval expiry handled (allow-list or draft stop)?
+8. Produce ranked fixes: structure (API/CI/lint) before new prose rules.
 
 ## Evidence rules
 

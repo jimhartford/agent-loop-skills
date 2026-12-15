@@ -29,11 +29,28 @@ Mark each line **pass / fail / n/a** with evidence.
 
 - [ ] One clear job per agent; never-line present
 - [ ] Checker does not implement fixes it is meant to judge
-- [ ] Handoff note carries state, not full chat
+- [ ] Handoff uses board fields (from/to/objective/artifacts/decisions/questions)
+- [ ] Work board: five statuses; agents move own cards
+- [ ] ≤ six seats with chief/ops/checker/specialists/misc roles defined
 - [ ] Event triggers preferred over polling clocks where possible
 - [ ] One reliable manual run before automation
 - [ ] No-data / stale-data policy explicit
-- [ ] Receipts required (links, logs, skipped items listed)
+- [ ] Receipts required (links, logs, explicit skips)
+
+## Autonomy and gates
+
+- [ ] Job rung documented (investigate → draft → act with approval → autonomous)
+- [ ] Promote only after N clean runs; step down on live-user/data surprise
+- [ ] Reversible work finished; stop at first irreversible step with clear ask
+- [ ] Run ends with COMPLETED / SENT / WAITING-style receipt
+
+## Cost and unattended runs
+
+- [ ] Recurring jobs not on chatty front-door agent
+- [ ] No-change pre-check before expensive polls
+- [ ] Agent-to-agent loop capped at two rounds without progress
+- [ ] Unattended approvals: allow-list or stop at draft (expiry not assumed)
+- [ ] Connectors/scripts before browser; IDs in asks not vague names
 
 ## SDLC / codebase (Grok SDLC themes)
 

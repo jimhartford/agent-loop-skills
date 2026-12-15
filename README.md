@@ -15,7 +15,8 @@ Ideas are paraphrased from public articles—see [SOURCES.md](./SOURCES.md) for 
 | Skill | `review-skill-or-loop` | Evidence-ranked checklist before automation |
 | Skill | `give-agents-eyes` | Verification paths and receipts |
 | Skill | `encode-lessons-in-structure` | Inverted pyramid, ablation, fix copied examples |
-| Skill | `staff-a-crew` | Crew sheet, handoffs, checker, events over clocks |
+| Skill | `staff-a-crew` | Six-seat crew, work board, handoffs, unattended approval notes |
+| Skill | `cut-agent-cost` | Wake-ups × re-reads, pre-checks, cost audit, bot-vs-skill |
 
 Templates live beside each skill (green-check, handoff note, crew sheet, etc.).
 
