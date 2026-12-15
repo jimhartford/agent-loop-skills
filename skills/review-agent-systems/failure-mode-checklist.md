@@ -45,6 +45,7 @@
 ## SDLC
 
 - [ ] Copied example fixed; verification path and an end-to-end run of the real artifact when users operate it (`design-agent-loop`)
+- [ ] Production build output grep'd for test/debug globals and hooks (e.g. `__*_TEST__`) before calling it done
 - [ ] Diff holds only intended source: no generated, vendored, build, or secret files; `.gitignore` covers what the build and tests write
 
 ## Human placement

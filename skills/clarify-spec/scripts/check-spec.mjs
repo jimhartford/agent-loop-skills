@@ -118,12 +118,20 @@ export function missingPaths(cmd, root) {
   });
 }
 
+export const DEFAULT_CHECK_TIMEOUT_MS = 120_000;
+
+export function invokesCheckSpec(cmd) {
+  return /\bcheck-spec(?:\.mjs)?\b/.test(cmd);
+}
+
 // Runs each check from root, fail closed: a missing path, non-zero exit, signal, or timeout fails it.
-export function runChecks(checks, root, { timeoutMs = 300000 } = {}) {
+export function runChecks(checks, root, { timeoutMs = DEFAULT_CHECK_TIMEOUT_MS } = {}) {
   return checks.map((c) => {
+    if (invokesCheckSpec(c.cmd)) return { ...c, ok: false, result: "not run: check must not invoke check-spec (self-call hangs)" };
     const missing = missingPaths(c.cmd, root);
     if (missing.length) return { ...c, ok: false, result: "not run: " + missing.join(", ") + " not found under " + root };
-    const r = spawnSync(c.cmd, { cwd: root, shell: true, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+    const perMs = c.timeoutMs ?? timeoutMs;
+    const r = spawnSync(c.cmd, { cwd: root, shell: true, encoding: "utf8", timeout: perMs, maxBuffer: 64 * 1024 * 1024 });
     const tail = ((r.stdout ?? "") + (r.stderr ?? "")).trim().split("\n").slice(-3).join(" | ");
     if (r.error) return { ...c, ok: false, result: (r.error.code === "ETIMEDOUT" ? "timed out" : r.error.message) + (tail ? " — " + tail : "") };
     if (r.status !== 0) return { ...c, ok: false, result: (r.signal ? "killed by " + r.signal : "exit " + r.status) + (r.status === 127 ? " (command not found)" : "") + (tail ? " — " + tail : "") };
@@ -254,7 +262,10 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
       else if (NOT_DETERMINISTIC.test(c[2])) problems.push(label + ": check is a judgment call, not a runnable check");
       else if (c[1].toLowerCase() === "check") {
         const cmd = /`([^`]+)`/.exec(c[2])[1];
-        checks.push({ label, cmd, missing: root ? missingPaths(cmd, root) : [] });
+        if (invokesCheckSpec(cmd)) problems.push(label + ": check must not invoke check-spec (self-call hangs)");
+        const tm = it.extra.map((l) => /^timeout:\s*(\d+)\s*s?$/i.exec(l.trim())).find(Boolean);
+        const timeoutMs = tm ? Number(tm[1]) * 1000 : undefined;
+        checks.push({ label, cmd, missing: root ? missingPaths(cmd, root) : [], timeoutMs });
       }
     };
     const list = (name, label) => {
@@ -309,7 +320,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   };
   const stage = opt("--stage") ?? "ready";
   const root = opt("--root");
-  const timeout = Number(opt("--timeout") ?? 300);
+  const timeout = Number(opt("--timeout") ?? DEFAULT_CHECK_TIMEOUT_MS / 1000);
   const fpOnly = args.includes("--fingerprint");
   const run = args.includes("--run");
   const file = args.filter((a) => a !== "--fingerprint" && a !== "--run")[0];

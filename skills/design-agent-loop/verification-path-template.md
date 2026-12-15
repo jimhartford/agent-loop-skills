@@ -15,6 +15,12 @@ Must **fail loudly** if broken—if it fails, fixing that is the run's only job.
 
 `...` (exit 0 = proceed; non-zero = stop and report)
 
+## Core play-through (required for user-facing work)
+Drive the **real built artifact** only through **user input** (keys, taps, clicks)—not by setting state in code or calling test hooks (`forceDeath`, `addScore`, `__*_TEST__`, etc.); those do not count toward green.
+Observe through what the user sees (DOM, canvas pixels, visible UI state).
+The harness must **fail on uncaught page errors** (e.g. Playwright `pageerror`) as well as console errors.
+After input, **assert something visible changes** (position, score, screen)—not only that the process stayed up.
+
 ## Steps (prefer CLI)
 1. Start: `...`
 2. Exercise: `...`

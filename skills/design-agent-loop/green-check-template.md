@@ -12,6 +12,8 @@ Prefer checks that **run commands** (exit code, diff, fixture) over the **model 
 
 Watch for **verifier theater**: checks that pass without exercising intent (always-green script, unrelated test, lint-only on behaviour changes).
 
+**User-facing work:** end-to-end play-through drives the real artifact through **user input only**, observes **visible** results (DOM/canvas/UI), fails on **uncaught page errors** (e.g. `pageerror`) **and** console errors, and asserts **visible change** after input—test hooks that set state do not count. Green must also **run in CI on the PR**, not only locally; the loop is not green until that CI run passes and the run is **linked** in evidence.
+
 ```markdown
 ## Task
 <one sentence>
@@ -38,7 +40,7 @@ Watch for **verifier theater**: checks that pass without exercising intent (alwa
 - [ ] Pre-fix failure captured
 
 ## Evidence on success
-- [ ] <paths / CI links>
+- [ ] <paths / CI links> (user-facing: link the PR CI run of this check)
 ```
 
 If you cannot define red, narrow the task.
