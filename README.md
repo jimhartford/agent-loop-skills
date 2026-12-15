@@ -6,7 +6,7 @@ Paraphrased from public writing; full attributions in [SOURCES.md](./SOURCES.md)
 
 Public evidence that autonomous loops improve outcomes is still thin: an analysis of 217 public “loop” repositories reported no systematic evidence yet, and most lacked verifiers, stop rules, durable state, or cost records ([@iiiichigo_chan](https://x.com/iiiichigo_chan/status/2118397992239571196)). This plugin focuses on making loops **safe and checkable** anyway.
 
-## Skills (5)
+## Skills (6)
 
 | Skill | Focus |
 | --- | --- |
@@ -15,6 +15,7 @@ Public evidence that autonomous loops improve outcomes is still thin: an analysi
 | `write-agent-skill` | Repeatable SKILL.md methods |
 | `review-agent-systems` | Failure-mode checklist + evidence ladder |
 | `encode-agent-lessons` | Inverted pyramid, lesson encoding order |
+| `create-bot-from-spec` | Bot spec to bot, only after the owner approves the exact spec |
 
 Also: the agentic engineering ladder as a Cursor rule (`rules/agentic-engineering-ladder.mdc`) and as `AGENTS.md`, and a `/review-loop` command (→ `review-agent-systems`) where the tool supports plugin commands.
 

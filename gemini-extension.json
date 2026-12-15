@@ -1,5 +1,5 @@
 {
   "name": "kata",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Skills and a /review-loop command for designing agent harnesses, loops, graphs, skills, and multi-agent crews."
 }
