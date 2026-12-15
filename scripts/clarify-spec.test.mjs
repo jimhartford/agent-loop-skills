@@ -137,3 +137,20 @@ test("a missing spec file is bad usage (exit 2) with a one-line error", () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /^check-spec: cannot read /);
 });
+
+test("sign-off gate: a delegated approval that quotes the current fingerprint passes the checker", () => {
+  const fp = fingerprint(EXAMPLE);
+  const line = 'Approved: "approve ' + fp + ' (delegated: \\"Grok bot should be able to approve on my behalf\\", chat, 2026-12-15)" (Grok Bot, delegated)';
+  assert.equal(ready(EXAMPLE.replace(/^Approved: .*$/m, line)).ok, true);
+});
+
+test("approval definition: the one definition in create-bot-from-spec keeps the delegated-approval rules", () => {
+  const def = readFileSync(join(root, "skills/create-bot-from-spec/SKILL.md"), "utf8");
+  assert.match(def, /one definition of approval/);
+  assert.match(def, /Also counts: approval from a \*\*delegate\*\*/);
+  assert.match(def, /in the owner's own words/);
+  assert.match(def, /revocation applies at once/);
+  assert.match(def, /self-approval fails closed/);
+  assert.match(def, /without a recorded owner delegation/);
+  assert.match(def, /run summary or PR/);
+});
