@@ -38,6 +38,12 @@ Compare one field to state file; notify only on change (`no-change-precheck-temp
 
 **Memory** holds stable history and preferences. **Fetch** anything whose staleness could change an action (price, plan, status, assignee).
 
+## Shared standards
+
+Derive a standing standard (style, rubric, quality bar) from **measured results**: the outputs that beat their own baseline versus the ones that fell flat, with real examples. Adjectives alone let the agent fill gaps with generic defaults.
+
+Keep it in **one shared file** that workers read each run. A learning step may **propose** a few changes; apply them only with human approval, so the standard doesn't drift.
+
 ## Standing rules
 
 Live in what the platform **reloads every run** (rules, skills, job description)—not chat memory alone.

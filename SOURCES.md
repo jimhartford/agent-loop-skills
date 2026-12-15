@@ -12,6 +12,7 @@ Paraphrased attributions only—no article text in this repo.
 | Loop engineering (217-repo study) | @iiiichigo_chan | https://x.com/iiiichigo_chan/status/2118397992239571196 | 2026-11-05 | Check ownership, harness caps, stall exits, verifier theater, graph-last |
 | Harness Engineering ($9 vs $200) | @0xkvro | https://x.com/0xkvro/status/2131709058394530010 | 2026-12-12 | Symptom→file map, known-good start, scope/test guards, log-only gates (vendor $ figures are anecdotal single runs) |
 | Grok Bot Teams (6 Real Org Charts) | @0xShoopy | https://x.com/0xshoopy/status/2130682845534228903 | 2026-12-09 | Boss that never does the work, specialist anti-jobs, one front door, batched approvals, second correction becomes a rule, crew symptom rows |
+| A Small Marketing Team Costs $11,000 a Month. 6 Grok Bots Cost $30. | @coolerwave | https://x.com/coolerwave/status/2128110226737877317 | 2026-12-02 | Standards from measured results, shared reference changed only with approval, reports use only pulled numbers and flag thin samples |
 | Cursor **pstack** plugin (related) | Lauren Tan | https://github.com/cursor/plugins/tree/main/pstack | Added 2026-12-14 | Complementary verification/statechart skills |
 | **mattpocock/skills** (related) | Matt Pocock | https://github.com/mattpocock/skills | Added 2026-12-14 | Complementary course-style agent skills |
 

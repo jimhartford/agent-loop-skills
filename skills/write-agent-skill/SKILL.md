@@ -23,7 +23,7 @@ Repeatable workflow; rules leaking into one-off messages; validation belongs in 
 4. Validation — `design-agent-loop/green-check-template.md`  
 5. Return + receipts  
 6. Approvals  
-7. No-data / stale-data; partial completion  
+7. No-data / stale-data; partial completion — report only numbers and quotes actually pulled, with sources; say when a sample is too small; never invent  
 8. Never-line  
 
 Standing rules also live where the platform **reloads every run** (`encode-agent-lessons/lesson-encoding-order.md`).
