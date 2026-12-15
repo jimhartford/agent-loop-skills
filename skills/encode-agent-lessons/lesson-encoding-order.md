@@ -5,4 +5,6 @@
 3. **Skill or rule** — general principle (passes “someone not there” test)  
 4. **Memory last** — stable only, with source  
 
+Match the fix to the failure's cause: missing knowledge becomes a scoped guide or skill; an uncaught edge case becomes a regression test; a clumsy repeated tool step becomes a dedicated command or tool. The patch fixes one run; the encoded lesson helps every run after it.
+
 Reload-every-run surfaces: rules, skills, job description—not chat alone.
