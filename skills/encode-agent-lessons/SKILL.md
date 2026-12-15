@@ -1,0 +1,34 @@
+---
+name: encode-agent-lessons
+description: >-
+  Encode repeat agent mistakes into checks, code, and skills—not chat. Use when
+  corrections recur, rules pile up, or suppressions spread.
+---
+
+# Encode agent lessons
+
+## Inverted pyramid
+
+1. Codebase / APIs → 2. CI / lint → 3. Rules & skills → 4. Review comments
+
+## Encoding order
+
+`lesson-encoding-order.md`: setup → check → skill/rule → **memory last**. General rule, not incident story. `memory-hygiene.md`: fetch facts that could change actions; memory holds history.
+
+Standing rules belong where the platform **reloads every run**.
+
+## When to use
+
+Repeated chat corrections; viral suppressions; contradictory rules.
+
+## Workflows
+
+**Copied example:** trace bad agent edit → fix example before new instructions (`inverted-pyramid.md`).
+
+**Mechanics:** lint + CI, or API that blocks the wrong path.
+
+**Ablate:** `ablation-workflow.md`; rules bankruptcy if stale.
+
+## Return
+
+Pyramid placement, PRs, ablation plan.

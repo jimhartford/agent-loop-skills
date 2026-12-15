@@ -26,6 +26,6 @@ from: <API | file path | connector one-liner>
 
 **Ask shape:** pass a **specific ID** (ticket, PR, order), not a person’s name alone.
 
-### Event + diff example
+### Event + diff
 
-Trigger: specific email class lands (bill, renewal). Read amount/plan field only → compare to `routines/state/last-bill-<vendor>.txt` → notify human **only if changed**; otherwise `no_change` and stop.
+Trigger on narrow event; read one comparable field → compare `routines/state/<name>.txt` → notify only on change, else `no_change`.

@@ -1,34 +1,20 @@
 # Autonomy rungs
 
-Assign each job a rung; **promote only with evidence**.
-
-| Rung | Agent may | Human |
+| Rung | Agent may | Stop / human |
 | --- | --- | --- |
-| **Investigate** | Read, summarize, reproduce | Approves any write/send |
-| **Draft** | Prepare artifacts internally | Approves externalization |
-| **Act with approval** | Execute after explicit yes per risky action | On the loop for sends/spend/prod |
-| **Autonomous** | Run check → act on green within walls | Only on irreversible gates |
+| **Investigate** | Read, reproduce, report | Any write/send |
+| **Draft** | Internal artifacts | Externalize |
+| **Act with approval** | Execute after per-risk yes | Sends, spend, prod |
+| **Autonomous** | Check → act within walls | Irreversible gates only |
 
-### Promotion rule
+Promote after **five clean runs** at a rung (tune N for risk). **Step down** when live users/data surprise you.
 
-Move up one rung after **five clean runs in a row** at the current rung (adjust N for your risk).
-
-**Step down immediately** when anything touches **live users or live data** unexpectedly, or proof fails on a formerly trusted path.
-
-### Irreversible stop (gate)
-
-Finish every **reversible** step in one run; stop at the first **irreversible** boundary with a clear ask—not “10% done and stuck.”
-
-Target shape: **90% done, one decision left.**
-
-### Run receipt
-
-End every run with:
+Finish reversible steps in one run; **stop at the first irreversible or outside-facing step** with one clear ask (≈90% done, one decision).
 
 ```text
-COMPLETED   <what finished reversibly>
-SENT        <count of irreversible external actions, often 0>
-WAITING     <what needs human or approval next>
+COMPLETED   <reversible work finished>
+SENT        <irreversible external actions, often 0>
+WAITING     <approvals / blockers>
 ```
 
-Pair with `review-skill-or-loop` and Level 6 gates (cost of undo, not model confidence).
+See `review-agent-systems` for gates and `staff-a-crew/operating-guardrails.md` for drafts-only send.

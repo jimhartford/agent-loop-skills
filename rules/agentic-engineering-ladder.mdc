@@ -26,4 +26,4 @@ You are not the agent; you are (or replace) parts of the system around it. Climb
 
 **Human placement:** spend attention where undo is expensive or impossible; automate or gate everything else.
 
-For workflows, open the matching plugin skill (`design-agent-loop`, `staff-a-crew`, etc.) instead of improvising.
+For workflows, open the matching plugin skill (`design-agent-loop`, `staff-a-crew`, `review-agent-systems`, `encode-agent-lessons`) instead of improvising.

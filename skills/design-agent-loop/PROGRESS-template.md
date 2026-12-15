@@ -1,31 +1,20 @@
 # PROGRESS.md (harness memory)
 
-Keep this file in the workspace the agent uses. Context window is RAM; this file is disk.
+Context is RAM; this file is disk. **Reruns should be idempotent:** reading PROGRESS + state files should be enough to resume without replaying chat.
 
 ```markdown
-# Progress: <task id or branch>
+# Progress: <task id>
 
 ## Goal
-<one sentence>
-
-## Green check
-Link or inline from green-check doc.
-
+## Green check (link)
 ## State
-- Phase: <harness setup | implementing | verifying | blocked | done>
-- Last check: <pass|fail> at <timestamp>
+- Phase: ...
+- Last check: pass|fail @ ...
 
 ## Dead ends
-- ...
-
-## Commits / checkpoints
-- <sha>: <note>
-
+## Checkpoints (commit shas)
 ## Open questions
-- ...
-
-## Handoff snapshot
-Who or what picks up next (human, bot, CI).
+## Handoff
 ```
 
-Update after every check, not only when green.
+Update after every check. Board is the record of work; chat is conversation only.

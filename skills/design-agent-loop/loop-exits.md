@@ -1,14 +1,10 @@
 # Loop exit policy
 
-Every loop needs explicit exits. Defaults:
-
 | Exit | Condition | Action |
 | --- | --- | --- |
-| **Green** | Failable check passes with ranked evidence | Freeze artifact, open PR / hand off, log receipt |
-| **Same failure twice** | Identical SAW on two attempts with different hypotheses | Stop; human or reframe; update DEAD ENDS in harness memory |
-| **Budget** | Token/time/tool-call cap hit | Stop with summary: what was tried, what is unknown, smallest next experiment |
-| **Blocked** | Missing permission, data, or environment | Stop loudly; no silent partial success |
+| **Green** | Check passes with ranked evidence | Freeze; hand off; receipt |
+| **Same failure twice** | Identical SAW after different hypotheses | **Stop repeating that approach** → change approach, reframe the task, or escalate; update DEAD ENDS |
+| **Budget** | Token/time/tool cap | Stop with summary + smallest next experiment |
+| **Blocked** | Missing permission/data/env | Stop loudly |
 
-Document caps in harness config (wall), not in the model prompt alone.
-
-**Graph note:** when a node exits green, downstream may start only on **real** dependencies (early-start test), not habit ordering.
+Caps belong in harness walls, not prompts alone.

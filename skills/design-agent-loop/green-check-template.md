@@ -1,32 +1,31 @@
 # Green check template
 
-Write this **before** the agent changes production code.
+Write **before** production edits. The check must be **fast, deterministic, and runnable without a human** (script/CI, not "ask the engineer if it looks OK").
 
 ```markdown
 ## Task
 <one sentence>
 
 ## Green means
-<observable condition a skeptic can verify without trusting the agent>
+<machine- or artifact-verifiable condition>
 
 ## Red means (pick at least one)
-- <command/test that must fail before fix / pass after>
-- <artifact: trace, screenshot, log snippet with expected metric>
+- <command exits non-zero before fix / zero after>
+- <fixture, trace, screenshot with expected signal>
 
-## Anti-green (does NOT count)
-- Agent assertion that work is done
+## Anti-green
+- Agent self-report
 - Tests that already passed before the change
-- Lint clean with no behavioral claim
+- Lint-only with no behavioural claim
 
-## Commands / tools needed
+## Commands
 1. ...
-2. ...
 
 ## Watched fail once
-- [ ] Ran check before fix; saw expected failure: <paste or link>
+- [ ] Pre-fix failure captured
 
-## Evidence to attach on success
-- [ ] <file path, CI link, trace, screenshot>
+## Evidence on success
+- [ ] <paths / CI links>
 ```
 
-**Spec test:** if you cannot fill "Red means," you do not understand the task yet.
+If you cannot define red, narrow the task.

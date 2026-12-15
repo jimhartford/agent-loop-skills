@@ -1,47 +1,46 @@
 ---
 name: design-agent-loop
 description: >-
-  Design or refine an agent harness, loop, or graph. Use when autonomy fails,
-  retries spin, checks are weak, or work should split across parallel steps.
-  Covers ladder levels 1–6, failable green checks, converging feedback, exits.
+  Design harness, loop, or graph: failable checks, verification paths, feedback,
+  gates, autonomy rungs. Use when retries spin, proof is weak, or work should
+  parallelize.
 ---
 
 # Design agent loop
 
 ## When to use
 
-- A task is stuck in chat mode (you paste errors back manually).
-- An agent is capable but not trustworthy ("should pass" with no proof).
-- The same failure repeats; more turns do not help.
-- One agent does fix → audit → docs serially when parts could run in parallel.
-- You need to decide what tools, walls, and gates to add next.
+- Chat-mode debugging (you paste errors back).
+- Capable agent, untrusted output ("should pass").
+- Same failure repeats; serial fix→audit→docs that could parallelize.
 
 ## Process
 
-1. **Name the symptom** using the ladder in `rules/agentic-engineering-ladder.mdc`. Fix the current level before adding the next.
-2. **Write the green check first** (Level 3). Use `green-check-template.md`. The check must fail before the fix exists; watch it fail once if possible. If you cannot write it, narrow the task.
-3. **Size the harness** (Levels 1–2). Smallest toolset that can produce the check's evidence. Add external memory (`PROGRESS-template.md`) and walls (sandbox, allow-lists, budgets)—not polite requests.
-4. **Shape loop feedback** (Level 4). On failure, fill `feedback-shape.md` (EXPECTED, SAW, FENCE, DEAD ENDS) and `loop-exits.md`.
-5. **Split into a graph** (Level 5) when steps fail independently, need different rooms, or habit-order hides parallelism. Each node runs its own Level 4 loop.
-6. **Add gates** (Level 6). Freeze outputs that passed; rerun only failed nodes. Gate on **cost of undo**, not model confidence.
-7. **Set autonomy rung** per job (`autonomy-rungs.md`): investigate → draft → act with approval → autonomous; promote after N clean runs; step down on live-data surprises.
+1. **Symptom → ladder** (`rules/agentic-engineering-ladder.mdc`). Fix current level before climbing.
+2. **Green check first** (`green-check-template.md`): must **fail** pre-fix; **fast, deterministic, runnable without a human**; watch one fail if possible.
+3. **Harness** (L1–2): smallest tools for that check; `PROGRESS-template.md` + walls (sandbox, budgets)—not wishes.
+4. **Verification paths** when behaviour matters, not just diffs (`verification-path-template.md`): evidence before fix; CLI over click scripts; unfamiliar-session test. Optional: pstack `create-verification-skill`, `statechart` if installed in Cursor.
+5. **Loop feedback** (L4): `feedback-shape.md`, `loop-exits.md`.
+6. **Graph** (L5): split independent failures; one loop per node.
+7. **Gates** (L6): freeze passed nodes; gate on **cost of undo**. **Autonomy rungs** (`autonomy-rungs.md`): proceed on reversible work; stop at irreversible or outside-facing steps.
 
 ## Key rules
 
-- **Weakest proof wins:** if the loop accepts self-report, it is self-report.
-- **Same failure twice → stop:** change framing, tools, or human input; do not burn budget.
-- **A loop fixes work; it cannot fix a bad question.**
+- Weakest accepted proof sets loop strength.
+- Same failure twice: **stop that approach** → new approach, reframe task, or escalate (`loop-exits.md`).
+- A loop fixes work, not a bad question.
 
 ## Helpers
 
 | File | Purpose |
 | --- | --- |
 | `green-check-template.md` | Failable acceptance check |
-| `feedback-shape.md` | Converging failure feedback |
-| `loop-exits.md` | When to stop retrying |
-| `PROGRESS-template.md` | Harness memory outside context |
-| `autonomy-rungs.md` | Promotion rungs + COMPLETED/SENT/WAITING receipt |
+| `verification-path-template.md` | Observe runtime behaviour |
+| `feedback-shape.md` | EXPECTED / SAW / FENCE / DEAD ENDS |
+| `loop-exits.md` | Stop conditions |
+| `PROGRESS-template.md` | Disk memory; idempotent reruns |
+| `autonomy-rungs.md` | Investigate → draft → approve → auto |
 
 ## Return
 
-Deliver: ladder level, green check text, harness tool list, feedback template filled for one failure mode, graph sketch (if needed), gate table (what freezes, what requires human), and autonomy rung + receipt format.
+Ladder level, green check, harness list, verification runbook if needed, gate table, rung + receipt.

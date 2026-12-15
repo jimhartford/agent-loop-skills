@@ -10,10 +10,9 @@ import YAML from "yaml";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const pluginJsonPath = resolve(root, ".cursor-plugin/plugin.json");
+const skillsDir = resolve(root, "skills");
 
-/** Cursor docs do not publish a hard max; keep descriptions discoverable. */
 const MAX_SKILL_DESCRIPTION_LENGTH = 1024;
-
 const KEBAB = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
 
 const ajv = new Ajv({ allErrors: true });
@@ -42,15 +41,85 @@ function fail(message) {
 
 function parseFrontmatter(content, filePath) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) {
-    fail(`${filePath}: missing YAML frontmatter`);
-    return null;
-  }
+  if (!match) return null;
   try {
     return YAML.parse(match[1]);
   } catch (e) {
     fail(`${filePath}: invalid YAML frontmatter: ${e.message}`);
     return null;
+  }
+}
+
+function listSkillNames() {
+  if (!existsSync(skillsDir)) return [];
+  return readdirSync(skillsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(skillsDir, d.name, "SKILL.md")))
+    .map((d) => d.name);
+}
+
+function resolveHelperRef(ref, fromFile) {
+  if (ref.includes("://") || ref.startsWith("http")) return true;
+  if (ref.startsWith("rules/")) {
+    return existsSync(join(root, ref));
+  }
+  const skillPath = /^skills\/([a-z0-9-]+)\/(.+)$/.exec(ref);
+  if (skillPath) {
+    return existsSync(join(skillsDir, skillPath[1], skillPath[2]));
+  }
+  if (ref.endsWith(".md") || ref.endsWith(".mdc")) {
+    const sameDir = join(dirname(fromFile), ref);
+    if (existsSync(sameDir)) return true;
+    for (const skill of listSkillNames()) {
+      if (existsSync(join(skillsDir, skill, ref))) return true;
+    }
+    return false;
+  }
+  return null;
+}
+
+function checkMarkdownLinks(filePath) {
+  const content = readFileSync(filePath, "utf8");
+  const rel = filePath.slice(root.length + 1);
+
+  const backtickMd = content.matchAll(/`([a-z0-9][a-z0-9./-]*\.md(?:c)?)`/g);
+  for (const [, ref] of backtickMd) {
+    if (/^[a-z0-9-]+\/[a-z0-9.-]+\.md$/.test(ref)) {
+      const [skill, file] = ref.split("/");
+      if (listSkillNames().includes(skill)) {
+        if (!existsSync(join(skillsDir, skill, file))) {
+          fail(`${rel}: missing skills/${skill}/${file}`);
+        }
+        continue;
+      }
+    }
+    const ok = resolveHelperRef(ref, filePath);
+    if (ok === false) {
+      fail(`${rel}: missing referenced file \`${ref}\``);
+    }
+  }
+
+  const rulesRef = content.matchAll(/`rules\/([a-z0-9-]+\.mdc)`/g);
+  for (const [, ref] of rulesRef) {
+    if (!existsSync(join(root, "rules", ref))) {
+      fail(`${rel}: missing rule \`rules/${ref}\``);
+    }
+  }
+
+  const skillSlash = content.matchAll(/`([a-z0-9-]+)\/([a-z0-9.-]+\.md)`/g);
+  for (const [, skill, file] of skillSlash) {
+    if (listSkillNames().includes(skill)) {
+      if (!existsSync(join(skillsDir, skill, file))) {
+        fail(`${rel}: missing \`skills/${skill}/${file}\` (from \`${skill}/${file}\`)`);
+      }
+    }
+  }
+
+  const skillNames = new Set(listSkillNames());
+  for (const m of content.matchAll(/\*\*`([a-z][a-z0-9-]+)`\*\*/g)) {
+    const name = m[1];
+    if (!skillNames.has(name)) {
+      fail(`${rel}: unknown skill \`${name}\``);
+    }
   }
 }
 
@@ -76,7 +145,6 @@ if (!validatePlugin(pluginJson)) {
 }
 
 // --- skills ---
-const skillsDir = resolve(root, "skills");
 if (!existsSync(skillsDir)) {
   fail("skills/ directory not found");
 } else {
@@ -97,7 +165,10 @@ if (!existsSync(skillsDir)) {
 
     const content = readFileSync(skillPath, "utf8");
     const fm = parseFrontmatter(content, `skills/${ent.name}/SKILL.md`);
-    if (!fm) continue;
+    if (!fm) {
+      fail(`skills/${ent.name}/SKILL.md: missing frontmatter`);
+      continue;
+    }
 
     if (typeof fm.name !== "string" || !fm.name) {
       fail(`skills/${ent.name}/SKILL.md: frontmatter 'name' required`);
@@ -116,10 +187,16 @@ if (!existsSync(skillsDir)) {
         `skills/${ent.name}/SKILL.md: description length ${fm.description.length} exceeds ${MAX_SKILL_DESCRIPTION_LENGTH}`
       );
     }
+
+    for (const f of readdirSync(join(skillsDir, ent.name))) {
+      if (f.endsWith(".md")) {
+        checkMarkdownLinks(join(skillsDir, ent.name, f));
+      }
+    }
   }
 }
 
-// --- rules (.mdc) ---
+// --- rules ---
 const rulesDir = resolve(root, "rules");
 if (existsSync(rulesDir)) {
   for (const file of readdirSync(rulesDir)) {
@@ -129,6 +206,7 @@ if (existsSync(rulesDir)) {
     if (fm && typeof fm.description !== "string") {
       fail(`rules/${file}: frontmatter 'description' required`);
     }
+    checkMarkdownLinks(path);
   }
 }
 
@@ -146,6 +224,7 @@ if (existsSync(commandsDir)) {
         fail(`commands/${file}: name must be kebab-case`);
       }
     }
+    checkMarkdownLinks(path);
   }
 }
 
@@ -154,11 +233,8 @@ if (errors > 0) {
   process.exit(1);
 }
 
+const skillCount = listSkillNames().length;
 console.log("Plugin validation passed.");
 console.log(`  manifest: .cursor-plugin/plugin.json (name: ${pluginJson.name})`);
-console.log(
-  `  skills: ${readdirSync(skillsDir).filter((n) =>
-    existsSync(join(skillsDir, n, "SKILL.md"))
-  ).length}`
-);
+console.log(`  skills: ${skillCount}`);
 process.exit(0);
