@@ -111,7 +111,7 @@ export function playableRequirements(specText) {
 }
 
 // Play artifacts a fresh checker captures while playing (acceptance-check-template.md, Evidence).
-const PLAY_ARTIFACT = /\.(png|jpe?g|webp|gif|webm|mp4|mov|zip|json)$/i;
+const PLAY_ARTIFACT = /\.(png|jpe?g|webp|gif|webm|mp4|mov|zip|json|txt|log)$/i;
 // Test-runner output: vitest*, jest*, playwright*, mocha*, cypress*, *.test.*, junit*.xml, or a log named after a test tool.
 export function testRunnerOutput(f) {
   const b = f.split("/").pop();

@@ -230,5 +230,6 @@ test("acceptance: a verified criterion whose only evidence is test-runner output
   assert.deepEqual(with_("verified", E + "vitest-ghosts.log, " + E + "move.png").problems, [], "a log plus a screenshot is fine");
   for (const f of ["move.png", "metrics.json", "play.webm", "trace.zip"]) assert.deepEqual(with_("verified via ?level=N", E + f).problems, [], f);
   assert.equal(testRunnerOutput(E + "playwright-report/index.json"), false, "only the file name is matched");
-  assert.equal(isPlayArtifact(E + "audio-log.txt"), false);
+  assert.equal(isPlayArtifact(E + "audio-log.txt"), true);
+  assert.equal(isPlayArtifact(E + "vitest-run.log"), false);
 });
