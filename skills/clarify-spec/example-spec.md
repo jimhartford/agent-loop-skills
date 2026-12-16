@@ -31,12 +31,16 @@ repo: acme/invoices-app @ 3f2c1ab · source: conversation · checked: 2026-12-15
 ### Requirements
 - An Export CSV button on the invoices page downloads the chosen month's invoices [stated: "a CSV export to the invoices page"]
   check: `npm test -- invoices-export.test.ts -t "downloads chosen month"`
+  play: input
 - The header row is: invoice number;customer;issue date;total;status [answer: Q1]
   check: `npm test -- invoices-export.test.ts -t "header row"`
+  play: input
 - Fields are separated by semicolons [derived: README.md:9]
   check: `npm test -- invoices-export.test.ts -t "semicolon delimiter"`
+  play: input
 - The file is named invoices-YYYY-MM.csv for the chosen month [delegated: Q3]
   check: `npm test -- invoices-export.test.ts -t "file name"`
+  play: input
 
 ### Must not change
 - Invoice list behaviour [derived: README.md:12]
@@ -56,6 +60,6 @@ CI job `test` runs `npm test`; the export tests are written before the code and 
 - Formats other than CSV [stated: "a CSV export"]
 
 ## Sign-off
-Fingerprint: 0ece17e66adb
+Fingerprint: 7e0f2c370282
 Delegated shown: Q3 = invoices-YYYY-MM.csv
-Approved: "approve 0ece17e66adb" (owner; conversation, or link to the owner's PR or review approval)
+Approved: "approve 7e0f2c370282" (owner; conversation, or link to the owner's PR or review approval)

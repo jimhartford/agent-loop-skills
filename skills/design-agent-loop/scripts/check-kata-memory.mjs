@@ -110,6 +110,16 @@ export function playableRequirements(specText) {
   return list.filter((r) => r.play).map((r) => r.text);
 }
 
+// Play artifacts a fresh checker captures while playing (acceptance-check-template.md, Evidence).
+const PLAY_ARTIFACT = /\.(png|jpe?g|webp|gif|webm|mp4|mov|zip|json)$/i;
+// Test-runner output: vitest*, jest*, playwright*, mocha*, cypress*, *.test.*, junit*.xml, or a log named after a test tool.
+export function testRunnerOutput(f) {
+  const b = f.split("/").pop();
+  return /^(vitest|jest|playwright|mocha|cypress)[-_.]/i.test(b) || /\.test\./i.test(b) || /^junit.*\.xml$/i.test(b) ||
+    (/\.(log|txt|out|xml)$/i.test(b) && /(vitest|jest|playwright|mocha|cypress|junit|node-test)/i.test(b));
+}
+export const isPlayArtifact = (f) => PLAY_ARTIFACT.test(f) && !testRunnerOutput(f);
+
 const section = (text, name) => (new RegExp("^## " + name + "\\b[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m").exec(text) ?? [])[1] ?? "";
 
 // Problems with a fresh checker's report (acceptance-check-template.md): current spec, zero defects, verdict.
@@ -159,6 +169,9 @@ export function acceptanceProblems(where, text, root) {
       if (!root) continue;
       if (!existsSync(resolve(root, f))) problems.push(label + ": evidence " + f + " does not exist under the repo root");
       else if (hasGit && !tracked(root, f)) problems.push(label + ": evidence " + f + " is not committed");
+    }
+    if (files.length && !files.some(isPlayArtifact)) {
+      problems.push(label + ": verified, but its evidence (" + files.join(", ") + ") has no play artifact; cite a screenshot, video, trace, or play-through metrics/json from playing it (test-runner output does not show play)");
     }
   }
   return problems;

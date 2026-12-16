@@ -264,10 +264,20 @@ test("the documented default timeout matches the script", () => {
 
 test("play: none needs a reason, and test affordances need a tag and a check that they are off in production", () => {
   const hdr = '  check: `npm test -- invoices-export.test.ts -t "header row"`';
-  fails(ready(resign(swap(EXAMPLE, hdr, hdr + "\n  play: maybe"))), /play: takes only none plus the reason/);
-  assert.deepEqual(ready(resign(swap(EXAMPLE, hdr, hdr + "\n  play: none — export format only, not on screen"))).problems, []);
+  fails(ready(resign(swap(EXAMPLE, hdr + "\n  play: input", hdr + "\n  play: maybe"))), /play: takes input, via <affordance>, or none/);
+  assert.deepEqual(ready(resign(swap(EXAMPLE, hdr + "\n  play: input", hdr + "\n  play: none — export format only, not on screen"))).problems, []);
   const aff = "### Test affordances\n- ?month=YYYY-MM preselects a month in the test build [derived: README.md:9]\n";
   fails(ready(resign(swap(EXAMPLE, "### Working hypotheses\n", aff + "\n### Working hypotheses\n"))), /Test affordance .*no check: or procedure:/);
   const ok = aff + '  check: `npm test -- invoices-export.test.ts -t "no month param in prod"`\n';
   assert.deepEqual(ready(resign(swap(EXAMPLE, "### Working hypotheses\n", ok + "\n### Working hypotheses\n"))).problems, []);
+});
+
+test("play method: every requirement says how it is shown in play; an affordance must be listed under Test affordances", () => {
+  const hdr = '  check: `npm test -- invoices-export.test.ts -t "header row"`\n  play: input';
+  fails(ready(resign(swap(EXAMPLE, hdr, hdr.replace("\n  play: input", "")))), /Requirement "The header row.*no play: line/);
+  const aff = '### Test affordances\n- ?month=YYYY-MM preselects a month in the test build [derived: README.md:9]\n  check: `npm test -- invoices-export.test.ts -t "no month param in prod"`\n';
+  const withAff = (text) => swap(text, "### Working hypotheses\n", aff + "\n### Working hypotheses\n");
+  assert.deepEqual(ready(resign(withAff(swap(EXAMPLE, hdr, hdr.replace("play: input", "play: via `?month=YYYY-MM`"))))).problems, []);
+  fails(ready(resign(withAff(swap(EXAMPLE, hdr, hdr.replace("play: input", "play: via ?year=YYYY"))))), /Requirement "The header row.*affordance \?year=YYYY is not listed under ### Test affordances/);
+  fails(ready(resign(swap(EXAMPLE, hdr, hdr.replace("play: input", "play: via ?month=YYYY-MM")))), /affordance \?month=YYYY-MM is not listed/, "no Test affordances section at all");
 });
