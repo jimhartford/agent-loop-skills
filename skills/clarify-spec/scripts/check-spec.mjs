@@ -293,13 +293,22 @@ export function checkSpec(text, { stage = "ready", root } = {}) {
     };
     if (S["acceptance criteria"] && !(ac["green means"] ?? []).join(" ").trim()) problems.push("Acceptance criteria: ### Green means is empty");
     const reqs = list("requirements", "Requirements");
+    // A play method names an affordance as the spec writes it, e.g. ?testMode=1 (backticks ignored).
+    const affKey = (x) => x.toLowerCase().replace(/[\`*]/g, "").replace(/\s+/g, " ").trim();
+    const affText = (ac["test affordances"] ?? []).filter((l) => /^- /.test(l)).join("\n");
     if (ac.requirements && !reqs.length) problems.push("Acceptance criteria: no requirements");
     for (const r of reqs) {
       const label = 'Requirement "' + short(untag(r.text)) + '"';
       checkTags(label, r.text, untag(r.text));
       runnable(label, r, true);
       const play = r.extra.map((l) => /^play:\s*(.*)$/i.exec(l)).find(Boolean);
-      if (play && !/^none\b\W*\w+/i.test(play[1].trim())) problems.push(label + ": play: takes only none plus the reason a user cannot see it (play: none — <reason>)");
+      const pv = play ? play[1].replace(/\`/g, "").trim() : "";
+      const via = /^via\s+(.+)$/i.exec(pv)?.[1].trim();
+      if (!play) problems.push(label + ": no play: line; say how it is shown in play (play: input, or play: via <affordance> from ### Test affordances), or play: none — <reason> if a user cannot see it");
+      else if (/^none\b/i.test(pv)) {
+        if (!/^none\b\W*\w+/i.test(pv)) problems.push(label + ": play: none needs the reason a user cannot see it (play: none — <reason>)");
+      } else if (!/^input$/i.test(pv) && !via) problems.push(label + ": play: takes input, via <affordance>, or none — <reason>");
+      else if (via && !affKey(affText).includes(affKey(via))) problems.push(label + ": affordance " + via + " is not listed under ### Test affordances");
     }
     const keep = list("must not change", "Must not change");
     if (ac["must not change"] && !keep.length) problems.push("Acceptance criteria: Must not change is empty; list behaviour that must stay the same");

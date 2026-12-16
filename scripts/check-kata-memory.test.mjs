@@ -7,7 +7,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { checkMemory, evidenceProblems, specFingerprint, playableRequirements } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
+import { checkMemory, evidenceProblems, specFingerprint, playableRequirements, isPlayArtifact, testRunnerOutput } from "../skills/design-agent-loop/scripts/check-kata-memory.mjs";
 import { fingerprint as specFp } from "../skills/clarify-spec/scripts/check-spec.mjs";
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "skills/design-agent-loop/scripts/check-kata-memory.mjs");
@@ -210,4 +210,25 @@ test("a stamp commit missing from a shallow clone says how to fix CI", () => {
   spawnSync("git", ["clone", "-q", "--depth", "1", "file://" + dir, shallow]);
   put(shallow, ".kata/specs/a.md", stamp(sha) + "\n");
   fails(checkMemory(shallow), /not in this repo \(this is a shallow clone: .*fetch-depth: 0\)/);
+});
+
+test("acceptance: a verified criterion whose only evidence is test-runner output fails; a play artifact passes", () => {
+  const { dir, sha, fp } = doneRepo();
+  const E = ".kata/acceptance/evidence/";
+  for (const f of ["vitest-ghosts.log", "playwright-death-gameover.log", "jest-results.json", "maze.test.out", "junit-report.xml", "metrics.json", "play.webm", "trace.zip"]) put(dir, E + f, "x");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "evidence");
+  const with_ = (status, evidence) => {
+    put(dir, ".kata/acceptance/round-1.md", report(sha, S, fp, { criteria: [["Hero moves on arrow keys", status, evidence]] }));
+    return checkMemory(dir, { acceptance: true });
+  };
+  for (const f of ["vitest-ghosts.log", "playwright-death-gameover.log", "jest-results.json", "maze.test.out", "junit-report.xml"]) {
+    fails(with_("verified", E + f), /verified, but its evidence .* has no play artifact/);
+  }
+  fails(with_("verified via ?level=N", E + "vitest-ghosts.log"), /has no play artifact/);
+  fails(with_("verified", E + "vitest-ghosts.log, " + E + "playwright-death-gameover.log"), /has no play artifact/);
+  assert.deepEqual(with_("verified", E + "vitest-ghosts.log, " + E + "move.png").problems, [], "a log plus a screenshot is fine");
+  for (const f of ["move.png", "metrics.json", "play.webm", "trace.zip"]) assert.deepEqual(with_("verified via ?level=N", E + f).problems, [], f);
+  assert.equal(testRunnerOutput(E + "playwright-report/index.json"), false, "only the file name is matched");
+  assert.equal(isPlayArtifact(E + "audio-log.txt"), false);
 });
